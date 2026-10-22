@@ -6,7 +6,8 @@ export default function Home() {
   const [message, setMessage] = useState("Connecting to server…");
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/health`)
+    // Relative URL: next.config.ts rewrites /api/* to the Express API
+    fetch("/api/health")
       .then((response) => {
         if (!response.ok) throw new Error("API request failed");
         return response.json();
