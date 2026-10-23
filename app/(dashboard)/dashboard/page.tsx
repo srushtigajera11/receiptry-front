@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getCurrentUser } from "../lib/auth";
-import LogoutButton from "./logout-button";
+import { getCurrentUser } from "../../lib/auth";
+import LogoutButton from "../../logout-button";
 
 export const metadata: Metadata = {
   title: "Dashboard · Receiptry",
