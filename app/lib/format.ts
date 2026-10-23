@@ -1,0 +1,37 @@
+// Display formatting. Amounts arrive as integer minor units (spec §7) and
+// timestamps as UTC ISO strings.
+
+const LOCALE = "en-IN";
+// TODO: replace with the user's configured timezone once settings exist
+const TIME_ZONE = "Asia/Kolkata";
+
+export function formatMoney(minor: number | null | undefined, currency: string | null | undefined) {
+  if (minor == null || !currency) return null;
+  try {
+    const formatter = new Intl.NumberFormat(LOCALE, { style: "currency", currency });
+    const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
+    return formatter.format(minor / 10 ** digits);
+  } catch {
+    // Unknown currency code: show the raw value rather than crash the page
+    return `${currency} ${(minor / 100).toFixed(2)}`;
+  }
+}
+
+// Issue dates are calendar dates (no time), stored as midnight UTC: format in
+// UTC so they never shift by a day.
+export function formatDate(iso: string | null | undefined) {
+  if (!iso) return null;
+  return new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    new Date(iso),
+  );
+}
+
+export function formatDateTime(iso: string) {
+  return new Intl.DateTimeFormat(LOCALE, {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: TIME_ZONE,
+  }).format(new Date(iso));
+}

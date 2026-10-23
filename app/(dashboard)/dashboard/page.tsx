@@ -1,40 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getCurrentUser } from "../../lib/auth";
-import LogoutButton from "../../logout-button";
+import DocumentsSection, { DocumentsSkeleton } from "./documents-section";
 
 export const metadata: Metadata = {
-  title: "Dashboard · Receiptry",
+  title: "Documents · Receiptry",
 };
 
-// Placeholder dashboard for Day 2: proves the session works. The real app
-// shell and document list come on Day 3.
-export default function DashboardPage() {
+// The heading is static; the list reads searchParams + the session cookie, so
+// it streams in behind <Suspense> (required by Cache Components).
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      {/* Reads the session cookie, so it must stream in behind a boundary */}
-      <Suspense fallback={<p className="mt-4 text-sm text-neutral-500">Checking your session…</p>}>
-        <CurrentUser />
-      </Suspense>
-    </main>
-  );
-}
-
-async function CurrentUser() {
-  const user = await getCurrentUser();
-
-  return (
-    <div className="mt-4 flex items-center justify-between gap-4 rounded-md border border-neutral-200 p-4 dark:border-neutral-800">
-      <div className="text-sm">
-        <p>
-          Signed in as <span className="font-medium">{user.email}</span>
-        </p>
-        <p className="text-neutral-500">
-          {user.organizationName} · {user.role}
-        </p>
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Documents</h2>
+        <p className="mt-1 text-sm text-muted">Invoices and receipts uploaded to your organization.</p>
       </div>
-      <LogoutButton />
+
+      <Suspense fallback={<DocumentsSkeleton />}>
+        <DocumentsSection searchParams={searchParams} />
+      </Suspense>
     </div>
   );
 }

@@ -1,0 +1,315 @@
+import Link from "next/link";
+import {
+  DOCUMENT_STATUSES,
+  isDocumentStatus,
+  listDocuments,
+  type DocumentListItem,
+  type DocumentListResponse,
+  type DocumentStatus,
+} from "../../lib/documents";
+import { formatDate, formatDateTime, formatMoney } from "../../lib/format";
+import StatusBadge, { STATUS_META } from "../../_components/status-badge";
+import { ChevronLeftIcon, ChevronRightIcon, FileIcon, ImageIcon, InboxIcon } from "../../_components/icons";
+
+const PAGE_SIZE = 10;
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+// Builds /dashboard?status=…&page=… (page 1 and "all" are left out of the URL)
+function dashboardHref(status: DocumentStatus | undefined, page = 1) {
+  const query = new URLSearchParams();
+  if (status) query.set("status", status);
+  if (page > 1) query.set("page", String(page));
+  const qs = query.toString();
+  return qs ? `/dashboard?${qs}` : "/dashboard";
+}
+
+export default async function DocumentsSection({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const status = isDocumentStatus(params.status) ? params.status : undefined;
+  const page = Math.max(1, Number.parseInt(String(params.page ?? "1"), 10) || 1);
+
+  const result = await listDocuments({ page, status, limit: PAGE_SIZE });
+
+  return (
+    <>
+      <StatCards counts={result.statusCounts} />
+
+      <section className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
+        <StatusTabs active={status} counts={result.statusCounts} />
+        {result.data.length === 0 ? (
+          <EmptyState status={status} pageOutOfRange={result.pagination.total > 0} />
+        ) : (
+          <>
+            <DocumentTable documents={result.data} />
+            <Pagination pagination={result.pagination} status={status} />
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Summary cards
+// ---------------------------------------------------------------------------
+
+function StatCards({ counts }: { counts: DocumentListResponse["statusCounts"] }) {
+  const total = DOCUMENT_STATUSES.reduce((sum, s) => sum + counts[s], 0);
+  const inProgress = counts.uploaded + counts.processing;
+
+  const cards = [
+    { label: "Total documents", value: total, hint: `${counts.archived} archived`, accent: "bg-accent" },
+    { label: "Needs review", value: counts.needs_review, hint: "Waiting for a reviewer", accent: "bg-amber-500" },
+    { label: "Approved", value: counts.approved, hint: "Ready to export", accent: "bg-emerald-500" },
+    {
+      label: "In progress / failed",
+      value: inProgress + counts.failed,
+      hint: `${inProgress} in progress · ${counts.failed} failed`,
+      accent: "bg-rose-500",
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {cards.map((card) => (
+        <div key={card.label} className="relative overflow-hidden rounded-xl border border-line bg-card p-4 shadow-sm">
+          <span className={`absolute inset-y-0 left-0 w-1 ${card.accent}`} aria-hidden="true" />
+          <p className="text-xs font-medium text-muted">{card.label}</p>
+          <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{card.value}</p>
+          <p className="mt-1 truncate text-xs text-muted">{card.hint}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Status filter tabs
+// ---------------------------------------------------------------------------
+
+function StatusTabs({
+  active,
+  counts,
+}: {
+  active: DocumentStatus | undefined;
+  counts: DocumentListResponse["statusCounts"];
+}) {
+  const total = DOCUMENT_STATUSES.reduce((sum, s) => sum + counts[s], 0);
+  const tabs: { status: DocumentStatus | undefined; label: string; count: number }[] = [
+    { status: undefined, label: "All", count: total },
+    ...DOCUMENT_STATUSES.map((s) => ({ status: s, label: STATUS_META[s].label, count: counts[s] })),
+  ];
+
+  return (
+    <nav
+      aria-label="Filter by status"
+      className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-3 [scrollbar-width:none]"
+    >
+      {tabs.map((tab) => {
+        const isActive = tab.status === active;
+        return (
+          <Link
+            key={tab.label}
+            href={dashboardHref(tab.status)}
+            aria-current={isActive ? "page" : undefined}
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 pb-2.5 pt-1 text-sm font-medium transition-colors ${
+              isActive
+                ? "border-accent text-foreground"
+                : "border-transparent text-muted hover:border-line hover:text-foreground"
+            }`}
+          >
+            {tab.label}
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums leading-none ${
+                isActive ? "bg-accent text-accent-foreground" : "bg-subtle text-muted"
+              }`}
+            >
+              {tab.count}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Table
+// ---------------------------------------------------------------------------
+
+function DocumentTable({ documents }: { documents: DocumentListItem[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[760px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-line bg-subtle/60 text-xs font-medium text-muted">
+            <th scope="col" className="px-4 py-2.5 font-medium">Document</th>
+            <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
+            <th scope="col" className="px-4 py-2.5 font-medium">Supplier</th>
+            <th scope="col" className="px-4 py-2.5 font-medium">Issue date</th>
+            <th scope="col" className="px-4 py-2.5 text-right font-medium">Total</th>
+            <th scope="col" className="px-4 py-2.5 font-medium">Uploaded</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {documents.map((doc) => (
+            <DocumentRow key={doc.id} doc={doc} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const Placeholder = () => <span className="text-muted/60">—</span>;
+
+function DocumentRow({ doc }: { doc: DocumentListItem }) {
+  const isImage = doc.contentType.startsWith("image/");
+  const TypeIcon = isImage ? ImageIcon : FileIcon;
+  const total = formatMoney(doc.expense?.totalMinor, doc.expense?.currencyCode);
+  const issueDate = formatDate(doc.expense?.issueDate);
+
+  return (
+    <tr className="transition-colors hover:bg-subtle/60">
+      <td className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
+              isImage ? "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300" : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300"
+            }`}
+          >
+            <TypeIcon className="size-[18px]" />
+          </span>
+          <div className="min-w-0">
+            <p className="max-w-[240px] truncate font-medium" title={doc.originalFilename}>
+              {doc.originalFilename}
+            </p>
+            <p className="text-xs text-muted">
+              {doc.failureCode ? (
+                <span className="text-rose-600 dark:text-rose-400">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
+              ) : isImage ? (
+                "Image"
+              ) : (
+                "PDF"
+              )}
+            </p>
+          </div>
+        </div>
+      </td>
+      <td className="px-4 py-3">
+        <StatusBadge status={doc.status} />
+      </td>
+      <td className="max-w-[200px] truncate whitespace-nowrap px-4 py-3" title={doc.expense?.supplierName ?? undefined}>
+        {doc.expense?.supplierName ?? <Placeholder />}
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-muted">{issueDate ?? <Placeholder />}</td>
+      <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">{total ?? <Placeholder />}</td>
+      <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDateTime(doc.createdAt)}</td>
+    </tr>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Pagination
+// ---------------------------------------------------------------------------
+
+function Pagination({
+  pagination,
+  status,
+}: {
+  pagination: DocumentListResponse["pagination"];
+  status: DocumentStatus | undefined;
+}) {
+  const { page, limit, total, totalPages } = pagination;
+  const from = (page - 1) * limit + 1;
+  const to = Math.min(page * limit, total);
+  const base = "inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-sm font-medium";
+
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-3">
+      <p className="text-sm text-muted">
+        Showing <span className="font-medium text-foreground">{from}</span>–
+        <span className="font-medium text-foreground">{to}</span> of{" "}
+        <span className="font-medium text-foreground">{total}</span>
+      </p>
+      <div className="flex items-center gap-2">
+        {page > 1 ? (
+          <Link href={dashboardHref(status, page - 1)} className={`${base} hover:bg-subtle`}>
+            <ChevronLeftIcon className="size-4" /> Previous
+          </Link>
+        ) : (
+          <span className={`${base} cursor-not-allowed text-muted/60`} aria-disabled="true">
+            <ChevronLeftIcon className="size-4" /> Previous
+          </span>
+        )}
+        {page < totalPages ? (
+          <Link href={dashboardHref(status, page + 1)} className={`${base} hover:bg-subtle`}>
+            Next <ChevronRightIcon className="size-4" />
+          </Link>
+        ) : (
+          <span className={`${base} cursor-not-allowed text-muted/60`} aria-disabled="true">
+            Next <ChevronRightIcon className="size-4" />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Empty + loading states
+// ---------------------------------------------------------------------------
+
+function EmptyState({ status, pageOutOfRange }: { status: DocumentStatus | undefined; pageOutOfRange: boolean }) {
+  const title = pageOutOfRange
+    ? "Nothing on this page"
+    : status
+      ? `No ${STATUS_META[status].label.toLowerCase()} documents`
+      : "No documents yet";
+  const text = pageOutOfRange
+    ? "This page is past the end of the list."
+    : status
+      ? "Documents with this status will show up here."
+      : "Uploaded invoices and receipts will appear here once you add them.";
+
+  return (
+    <div className="flex flex-col items-center px-6 py-16 text-center">
+      <span className="flex size-12 items-center justify-center rounded-full bg-subtle text-muted">
+        <InboxIcon className="size-6" />
+      </span>
+      <h3 className="mt-4 text-sm font-semibold">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
+      {(status || pageOutOfRange) && (
+        <Link
+          href={pageOutOfRange ? dashboardHref(status) : "/dashboard"}
+          className="mt-5 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground hover:opacity-90"
+        >
+          {pageOutOfRange ? "Back to first page" : "View all documents"}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export function DocumentsSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading documents">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-[92px] animate-pulse rounded-xl border border-line bg-card" />
+        ))}
+      </div>
+      <div className="overflow-hidden rounded-xl border border-line bg-card">
+        <div className="h-12 border-b border-line" />
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="flex items-center gap-4 border-b border-line px-4 py-3.5 last:border-0">
+            <div className="size-9 animate-pulse rounded-lg bg-subtle" />
+            <div className="h-3 w-48 animate-pulse rounded bg-subtle" />
+            <div className="ml-auto h-3 w-24 animate-pulse rounded bg-subtle" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,48 +1,96 @@
 import Link from "next/link";
-import type {ReactNode} from "react";
-import {getCurrentUser} from "../lib/auth";
+import { Suspense } from "react";
+import type { ReactNode } from "react";
+import { getCurrentUser } from "../lib/auth";
 import LogoutButton from "../logout-button";
+import Logo from "../_components/logo";
+import { DocumentsIcon } from "../_components/icons";
 
-export default async function DashboardLayout({
-    children,
-}:{
-    children:ReactNode;
-
-}) {
-    const user = await getCurrentUser();
-    return (
-        <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
-            <aside className="w-full border-b bg-white p-5 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
-                <Link href="/dashboard" className="text-2xl font-bold">
-                    Receiptry
-                </Link>
-
-                <nav className="mt-8 space-y-2">
-                    <Link href="/dashboard" className="block rounded-lg bg-slate-100 px-4 py-3 font-medium">
-                        Documents
-                    </Link>
-                </nav>
-            </aside>
-
-           <div className="min-w-0 flex-1">
-            <header className="flex items-cennter justify-between gap-4 border-b bg-white px-6 py-4">
-                <div>
-                    <h1 className="font-semibold">Invoice workspace</h1>
-                    <p className="text-sm text-slate-500">
-                        Manage and review your documents
-                    </p>
-                </div>
-                <div className="flex items-center gap-4">
-                    <span className="hidden text-sm sm:inline">
-                        {user.email}
-                    </span>
-                    <LogoutButton />
-                </div>
-            </header>
-
-            <main className="p-6">{children}</main>
-           </div>
+// App shell for every signed-in page. The shell itself is static; only the
+// parts that read the session (user menu, org card) stream in behind
+// <Suspense>, which Cache Components requires for cookie reads.
+export default function DashboardLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-1 bg-canvas text-foreground">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-card md:flex">
+        <div className="flex h-16 items-center border-b border-line px-5">
+          <Logo />
         </div>
 
-    );
+        <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Main">
+          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Workspace</p>
+          <Link
+            href="/dashboard"
+            aria-current="page"
+            className="flex items-center gap-3 rounded-lg bg-accent-soft px-3 py-2 text-sm font-medium text-accent"
+          >
+            <DocumentsIcon className="size-[18px]" />
+            Documents
+          </Link>
+        </nav>
+
+        <div className="border-t border-line p-3">
+          <Suspense fallback={<div className="h-14 animate-pulse rounded-lg bg-subtle" />}>
+            <OrganizationCard />
+          </Suspense>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-line bg-card/80 px-4 backdrop-blur md:px-8">
+          <div className="flex items-center gap-3">
+            <div className="md:hidden">
+              <Logo />
+            </div>
+            <div className="hidden md:block">
+              <h1 className="text-sm font-semibold">Invoice workspace</h1>
+              <p className="text-xs text-muted">Manage and review your documents</p>
+            </div>
+          </div>
+
+          <Suspense fallback={<div className="h-8 w-40 animate-pulse rounded-lg bg-subtle" />}>
+            <UserMenu />
+          </Suspense>
+        </header>
+
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+async function UserMenu() {
+  const user = await getCurrentUser();
+  const initials = user.email.slice(0, 2).toUpperCase();
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="hidden items-center gap-2.5 sm:flex">
+        <span className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+          {initials}
+        </span>
+        <div className="leading-tight">
+          <p className="text-sm font-medium">{user.email}</p>
+          <p className="text-xs capitalize text-muted">{user.role}</p>
+        </div>
+      </div>
+      <LogoutButton />
+    </div>
+  );
+}
+
+async function OrganizationCard() {
+  const user = await getCurrentUser();
+
+  return (
+    <div className="flex items-center gap-3 rounded-lg bg-subtle px-3 py-2.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-card text-xs font-semibold ring-1 ring-line">
+        {user.organizationName.slice(0, 1).toUpperCase()}
+      </span>
+      <div className="min-w-0 leading-tight">
+        <p className="truncate text-sm font-medium">{user.organizationName}</p>
+        <p className="text-xs text-muted">Organization</p>
+      </div>
+    </div>
+  );
 }

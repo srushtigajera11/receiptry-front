@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -10,12 +11,13 @@ export type User = {
   role: "owner" | "reviewer";
 };
 
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+export const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
 // Server-side session check: forwards the browser's cookies to the API's
 // /api/auth/me and redirects to /login when there is no valid session.
 // Reads cookies(), so callers must render inside a <Suspense> boundary.
-export async function getCurrentUser(): Promise<User> {
+// cache() dedupes it, so the header and sidebar share one /me request.
+export const getCurrentUser = cache(async (): Promise<User> => {
   const cookieHeader = (await cookies()).toString();
 
   const response = await fetch(`${API_URL}/api/auth/me`, {
@@ -32,4 +34,4 @@ export async function getCurrentUser(): Promise<User> {
 
   const data = (await response.json()) as { user: User };
   return data.user;
-}
+});

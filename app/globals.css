@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
+/* Design tokens. Use them as Tailwind colours: bg-canvas, bg-card, border-line,
+   text-muted, bg-accent … Each has a dark-mode value, so components never need
+   their own dark: variants for these surfaces. */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  --canvas: #f6f7f9;
+  --card: #ffffff;
+  --subtle: #f1f5f9;
+  --line: #e2e8f0;
+  --muted: #64748b;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --accent-foreground: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b0d12;
+    --foreground: #e5e7eb;
+    --canvas: #0b0d12;
+    --card: #12151c;
+    --subtle: #1a1e27;
+    --line: #232834;
+    --muted: #8b93a7;
+    --accent: #818cf8;
+    --accent-soft: #1e1b4b;
+    --accent-foreground: #0b0d12;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
