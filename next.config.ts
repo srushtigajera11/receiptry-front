@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    // Requests through the /api rewrite are buffered up to this size (default
+    // 10 MB) and silently cut off after it, which made a 10 MB upload (+ the
+    // multipart wrapper) hang until the 30 s proxy timeout. The API enforces
+    // the real 10 MB file limit itself (middleware/upload.ts).
+    proxyClientMaxBodySize: "11mb",
   },
   cacheComponents: true,
   partialPrefetching: true,
