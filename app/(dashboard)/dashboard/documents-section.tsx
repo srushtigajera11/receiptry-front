@@ -9,6 +9,8 @@ import {
 } from "../../lib/documents";
 import { formatDate, formatDateTime, formatMoney } from "../../lib/format";
 import StatusBadge, { STATUS_META } from "../../_components/status-badge";
+import ProcessButton from "./process-button";
+import ProcessingWatcher from "./processing-watcher";
 import { ChevronLeftIcon, ChevronRightIcon, FileIcon, ImageIcon, InboxIcon } from "../../_components/icons";
 
 const PAGE_SIZE = 10;
@@ -41,6 +43,9 @@ export default async function DocumentsSection({ searchParams }: { searchParams:
           <EmptyState status={status} pageOutOfRange={result.pagination.total > 0} />
         ) : (
           <>
+            <ProcessingWatcher
+              active={result.data.some((doc) => doc.status === "uploaded" || doc.status === "processing")}
+            />
             <DocumentTable documents={result.data} />
             <Pagination pagination={result.pagination} status={status} />
           </>
@@ -141,7 +146,7 @@ function StatusTabs({
 function DocumentTable({ documents }: { documents: DocumentListItem[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] text-left text-sm">
+      <table className="w-full min-w-[840px] text-left text-sm">
         <thead>
           <tr className="border-b border-line bg-subtle/60 text-xs font-medium text-muted">
             <th scope="col" className="px-4 py-2.5 font-medium">Document</th>
@@ -150,6 +155,9 @@ function DocumentTable({ documents }: { documents: DocumentListItem[] }) {
             <th scope="col" className="px-4 py-2.5 font-medium">Issue date</th>
             <th scope="col" className="px-4 py-2.5 text-right font-medium">Total</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Uploaded</th>
+            <th scope="col" className="px-4 py-2.5">
+              <span className="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -213,6 +221,10 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
       <td className="whitespace-nowrap px-4 py-3 text-muted">{issueDate ?? <Placeholder />}</td>
       <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">{total ?? <Placeholder />}</td>
       <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDateTime(doc.createdAt)}</td>
+      <td className="px-4 py-3 text-right">
+        {doc.status === "failed" && <ProcessButton documentId={doc.id} label="Retry" />}
+        {doc.status === "uploaded" && <ProcessButton documentId={doc.id} label="Process" />}
+      </td>
     </tr>
   );
 }
