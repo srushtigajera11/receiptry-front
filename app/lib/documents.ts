@@ -66,3 +66,59 @@ export async function listDocuments(params: {
 
   return (await response.json()) as DocumentListResponse;
 }
+
+export type ValidationIssue = {
+  code: string;
+  severity: "error" | "warning";
+  field?: string;
+  message: string;
+};
+
+export type DocumentDetail = {
+  document: {
+    id: string;
+    originalFilename: string;
+    contentType: string;
+    sizeBytes: number;
+    status: DocumentStatus;
+    failureCode: string | null;
+    attemptCount: number;
+    createdAt: string;
+    updatedAt: string;
+    uploadedBy: { email: string };
+    fileAvailable: boolean;
+  };
+  expense: {
+    supplierName: string | null;
+    supplierTaxId: string | null;
+    documentNumber: string | null;
+    issueDate: string | null;
+    currencyCode: string | null;
+    subtotalMinor: number | null;
+    taxMinor: number | null;
+    totalMinor: number | null;
+    confidenceByField: Record<string, number> | null;
+    reviewStatus: "needs_review" | "approved" | "archived";
+    approvedAt: string | null;
+    approvedBy: { email: string } | null;
+    updatedAt: string;
+  } | null;
+  issues: ValidationIssue[];
+  duplicates: { id: string; originalFilename: string; status: DocumentStatus; reason: "SAME_FILE" | "SAME_DETAILS" }[];
+};
+
+// GET /api/documents/:id. Returns null when the document doesn't exist or
+// belongs to another organization (the API answers 404 for both).
+export async function getDocument(id: string): Promise<DocumentDetail | null> {
+  const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(id)}`, {
+    headers: { cookie: (await cookies()).toString() },
+    cache: "no-store",
+  });
+
+  if (response.status === 401) redirect("/login");
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`Loading the document failed with status ${response.status}`);
+  }
+  return (await response.json()) as DocumentDetail;
+}

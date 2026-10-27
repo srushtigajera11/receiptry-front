@@ -35,3 +35,22 @@ export function formatDateTime(iso: string) {
     timeZone: TIME_ZONE,
   }).format(new Date(iso));
 }
+
+export function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+// Plain-language explanations for the API's failure codes.
+const FAILURE_MESSAGES: Record<string, string> = {
+  FILE_NOT_FOUND: "The original file couldn't be found in storage.",
+  DOCUMENT_UNREADABLE: "The document couldn't be read. It may be blurry, password-protected or not an invoice.",
+  EXTRACTION_TIMEOUT: "Reading the document took too long.",
+  MOCK_EXTRACTION_FAILURE: "Test failure triggered by the file name (\"force-failure\").",
+  EXTRACTION_ERROR: "Something went wrong while reading the document.",
+};
+
+export function failureMessage(code: string) {
+  return FAILURE_MESSAGES[code] ?? "Processing failed.";
+}

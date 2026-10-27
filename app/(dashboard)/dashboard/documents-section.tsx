@@ -190,16 +190,13 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
             <TypeIcon className="size-[18px]" />
           </span>
           <div className="min-w-0">
-            {/* Plain <a>: the file comes from the API (via the /api rewrite), not a Next page */}
-            <a
-              href={`/api/documents/${doc.id}/file`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={`/dashboard/documents/${doc.id}`}
               className="block max-w-[240px] truncate font-medium hover:text-accent hover:underline"
-              title={`Open ${doc.originalFilename}`}
+              title={`View ${doc.originalFilename}`}
             >
               {doc.originalFilename}
-            </a>
+            </Link>
             <p className="text-xs text-muted">
               {doc.failureCode ? (
                 <span className="text-rose-600 dark:text-rose-400">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
