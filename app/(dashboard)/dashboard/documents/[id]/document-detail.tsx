@@ -7,6 +7,7 @@ import StatusBadge, { STATUS_META } from "../../../../_components/status-badge";
 import { AlertIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, FileIcon, ImageIcon } from "../../../../_components/icons";
 import ProcessButton from "../../process-button";
 import ProcessingWatcher from "../../processing-watcher";
+import EditableExpenseFields from "./editable-expense-fields";
 
 export default async function DocumentDetailView({ id }: { id: string }) {
   const detail = await getDocument(id);
@@ -78,7 +79,11 @@ export default async function DocumentDetailView({ id }: { id: string }) {
 
         <div className="space-y-5">
           {expense && <IssuesCard issues={issues} />}
-          <ExtractedFieldsCard expense={expense} issues={issues} status={doc.status} />
+          {expense ? (
+            <EditableExpenseFields documentId={doc.id} expense={expense} issues={issues} />
+          ) : (
+            <ExtractedFieldsCard expense={expense} issues={issues} status={doc.status} />
+          )}
           {duplicates.length > 0 && <DuplicatesCard duplicates={duplicates} />}
           <ProcessingCard detail={detail} />
         </div>

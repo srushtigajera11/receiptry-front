@@ -1,0 +1,319 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { ValidationIssue } from "@/app/lib/documents";
+
+type EditableExpense = {
+  supplierName: string | null;
+  documentNumber: string | null;
+  issueDate: string | null;
+  currencyCode: string | null;
+  subtotalMinor: number | null;
+  taxMinor: number | null;
+  totalMinor: number | null;
+  confidenceByField: Record<string, number> | null;
+  reviewStatus: string;
+  updatedAt: string;
+};
+
+type Props = {
+  documentId: string;
+  expense: EditableExpense;
+  issues: ValidationIssue[];
+};
+
+type FormValues = {
+  supplierName: string;
+  documentNumber: string;
+  issueDate: string;
+  currencyCode: string;
+  subtotal: string;
+  tax: string;
+  total: string;
+};
+
+const textFields = [
+  { key: "supplierName", label: "Supplier name", type: "text", maxLength: 255 },
+  { key: "documentNumber", label: "Document number", type: "text", maxLength: 100 },
+  { key: "issueDate", label: "Issue date", type: "date", maxLength: undefined },
+  { key: "currencyCode", label: "Currency code", type: "text", maxLength: 3 },
+] as const;
+
+const amountFields = [
+  { key: "subtotal", label: "Subtotal", issueKey: "subtotalMinor" },
+  { key: "tax", label: "Tax", issueKey: "taxMinor" },
+  { key: "total", label: "Total", issueKey: "totalMinor" },
+] as const;
+
+// Minor units per major unit for a currency (INR/USD → 2, JPY → 0).
+function getCurrencyDigits(currency: string): number {
+  try {
+    return (
+      new Intl.NumberFormat("en", { style: "currency", currency: currency || "USD" }).resolvedOptions()
+        .maximumFractionDigits ?? 2
+    );
+  } catch {
+    return 2;
+  }
+}
+
+function minorToMajor(value: number | null, currency: string): string {
+  if (value === null) return "";
+  const digits = getCurrencyDigits(currency);
+  return (value / 10 ** digits).toFixed(digits);
+}
+
+// "1590.5" → 159050 for a 2-digit currency. Parses the digits as text so
+// there's no floating-point rounding (1.005 * 100 = 100.49999… in JS).
+function majorToMinor(value: string, digits: number): number | null {
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
+
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(trimmed);
+  if (!match) throw new Error("Amounts must be plain non-negative numbers, like 1590.00.");
+
+  const [, whole = "0", fraction = ""] = match;
+  if (fraction.length > digits) {
+    throw new Error(digits === 0 ? "This currency has no decimal places." : `Use at most ${digits} decimal places.`);
+  }
+
+  const minor = Number(whole + fraction.padEnd(digits, "0"));
+  if (!Number.isSafeInteger(minor)) throw new Error("That amount is too large.");
+  return minor;
+}
+
+function initialValues(expense: EditableExpense): FormValues {
+  const currency = expense.currencyCode ?? "";
+  return {
+    supplierName: expense.supplierName ?? "",
+    documentNumber: expense.documentNumber ?? "",
+    issueDate: expense.issueDate ? expense.issueDate.slice(0, 10) : "",
+    currencyCode: currency,
+    subtotal: minorToMajor(expense.subtotalMinor, currency),
+    tax: minorToMajor(expense.taxMinor, currency),
+    total: minorToMajor(expense.totalMinor, currency),
+  };
+}
+
+const inputClass =
+  "w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted";
+
+export default function EditableExpenseFields({ documentId, expense, issues }: Props) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [initial, setInitial] = useState<FormValues>(() => initialValues(expense));
+  const [values, setValues] = useState<FormValues>(initial);
+
+  // When the server sends a newer record (after a save + refresh), reset the
+  // form to the values it actually stored (trimmed, upper-cased…). Done during
+  // render rather than with a remounting `key`, so "Draft saved." survives.
+  const [syncedAt, setSyncedAt] = useState(expense.updatedAt);
+  if (expense.updatedAt !== syncedAt) {
+    const next = initialValues(expense);
+    setSyncedAt(expense.updatedAt);
+    setInitial(next);
+    setValues(next);
+  }
+
+  const canEdit = expense.reviewStatus === "needs_review";
+  const isDirty = (Object.keys(values) as (keyof FormValues)[]).some((key) => values[key] !== initial[key]);
+
+  function updateValue(key: keyof FormValues, value: string) {
+    setValues((current) => ({ ...current, [key]: value }));
+    setError("");
+    setSuccess("");
+  }
+
+  function issuesFor(field: string) {
+    return issues.filter((issue) => issue.field === field);
+  }
+
+  function fieldBorder(field: string) {
+    const fieldIssues = issuesFor(field);
+    if (fieldIssues.some((i) => i.severity === "error")) return "border-rose-400 dark:border-rose-500/60";
+    if (fieldIssues.length > 0) return "border-amber-400 dark:border-amber-500/60";
+    return "border-line";
+  }
+
+  function renderIssueMessages(field: string) {
+    const matching = issuesFor(field);
+    if (matching.length === 0) return null;
+    return (
+      <ul className="mt-1 space-y-0.5">
+        {matching.map((issue) => (
+          <li
+            key={issue.code}
+            className={`text-xs ${issue.severity === "error" ? "text-rose-600 dark:text-rose-400" : "text-amber-700 dark:text-amber-400"}`}
+          >
+            {issue.message}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  function confidenceBadge(field: string) {
+    const score = expense.confidenceByField?.[field];
+    if (typeof score !== "number" || score <= 0 || score >= 0.8) return null;
+    return (
+      <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[10px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+        {Math.round(score * 100)}% sure
+      </span>
+    );
+  }
+
+  function saveDraft() {
+    setError("");
+    setSuccess("");
+
+    const currency = values.currencyCode.trim().toUpperCase();
+    const digits = getCurrencyDigits(currency);
+
+    let body: Record<string, unknown>;
+    try {
+      body = {
+        supplierName: values.supplierName.trim() || null,
+        documentNumber: values.documentNumber.trim() || null,
+        issueDate: values.issueDate || null,
+        currencyCode: currency || null,
+        subtotalMinor: majorToMinor(values.subtotal, digits),
+        taxMinor: majorToMinor(values.tax, digits),
+        totalMinor: majorToMinor(values.total, digits),
+      };
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Please check the amounts.");
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const response = await fetch(`/api/documents/${encodeURIComponent(documentId)}/record`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        if (response.status === 401) {
+          router.push("/login");
+          return;
+        }
+
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(result?.error?.message ?? "Unable to save the expense.");
+        }
+
+        setSuccess("Draft saved.");
+        // Re-render the page: checks and fields reload from the server
+        router.refresh();
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Unable to save the draft.");
+      }
+    });
+  }
+
+  return (
+    <section className="rounded-xl border border-line bg-card shadow-sm">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Extracted fields</h3>
+        {canEdit && isDirty && !isPending && (
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-400">Unsaved changes</span>
+        )}
+      </div>
+
+      <form
+        className="p-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (canEdit && isDirty && !isPending) saveDraft();
+        }}
+      >
+        <p className="mb-4 text-sm text-muted">
+          {canEdit
+            ? "Check the extracted values against the document and correct any mistakes."
+            : <>This expense can no longer be edited because it is <strong className="text-foreground">{expense.reviewStatus.replace("_", " ")}</strong>.</>}
+        </p>
+
+        <fieldset disabled={!canEdit || isPending} className="grid gap-4 sm:grid-cols-2">
+          {textFields.map((field) => (
+            <label key={field.key} className="block">
+              <span className="mb-1 flex items-center text-sm font-medium">
+                {field.label}
+                {confidenceBadge(field.key)}
+              </span>
+              <input
+                type={field.type}
+                value={values[field.key]}
+                onChange={(event) => updateValue(field.key, event.target.value)}
+                maxLength={field.maxLength}
+                autoCapitalize={field.key === "currencyCode" ? "characters" : undefined}
+                aria-invalid={issuesFor(field.key).some((i) => i.severity === "error") || undefined}
+                className={`${inputClass} ${fieldBorder(field.key)} ${field.key === "currencyCode" ? "uppercase" : ""}`}
+              />
+              {renderIssueMessages(field.key)}
+            </label>
+          ))}
+
+          {amountFields.map(({ key, label, issueKey }) => (
+            <label key={key} className="block">
+              <span className="mb-1 flex items-center text-sm font-medium">
+                {label}
+                <span className="ml-1 font-normal text-muted">({values.currencyCode.toUpperCase() || "currency"})</span>
+                {confidenceBadge(issueKey)}
+              </span>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={values[key]}
+                onChange={(event) => updateValue(key, event.target.value)}
+                placeholder="0.00"
+                aria-invalid={issuesFor(issueKey).some((i) => i.severity === "error") || undefined}
+                className={`${inputClass} ${fieldBorder(issueKey)} text-right tabular-nums`}
+              />
+              {renderIssueMessages(issueKey)}
+            </label>
+          ))}
+        </fieldset>
+
+        {error && (
+          <p role="alert" className="mt-4 text-sm text-rose-600 dark:text-rose-400">
+            {error}
+          </p>
+        )}
+
+        {canEdit && (
+          <div className="mt-5 flex items-center justify-end gap-3">
+            {success && !isDirty && (
+              <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+                {success}
+              </p>
+            )}
+            {isDirty && (
+              <button
+                type="button"
+                onClick={() => {
+                  setValues(initial);
+                  setError("");
+                }}
+                disabled={isPending}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-foreground disabled:opacity-50"
+              >
+                Discard
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={!isDirty || isPending}
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isPending ? "Saving…" : "Save draft"}
+            </button>
+          </div>
+        )}
+      </form>
+    </section>
+  );
+}
