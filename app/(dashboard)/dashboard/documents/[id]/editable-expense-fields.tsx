@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ValidationIssue } from "@/app/lib/documents";
+import ConfirmDialog from "@/app/_components/confirm-dialog";
+import { CheckIcon } from "@/app/_components/icons";
 
 type EditableExpense = {
   supplierName: string | null;
@@ -120,6 +122,45 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
 
   const canEdit = expense.reviewStatus === "needs_review";
   const isDirty = (Object.keys(values) as (keyof FormValues)[]).some((key) => values[key] !== initial[key]);
+
+  // Approval (Day 8): only for the saved values, and only without blocking errors.
+  // The server re-validates anyway (422 EXPENSE_VALIDATION_FAILED).
+  const [approveOpen, setApproveOpen] = useState(false);
+  const [approving, setApproving] = useState(false);
+  const errorCount = issues.filter((i) => i.severity === "error").length;
+  const warningCount = issues.filter((i) => i.severity === "warning").length;
+  const canApprove = canEdit && !isDirty && !isPending && !approving && errorCount === 0;
+  const approveHint = isDirty
+    ? "Save or discard your changes before approving."
+    : errorCount > 0
+      ? `Fix ${errorCount} ${errorCount === 1 ? "error" : "errors"} before approving.`
+      : null;
+
+  async function approve() {
+    setApproving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/documents/${encodeURIComponent(documentId)}/approve`, { method: "POST" });
+      if (response.status === 401) {
+        router.push("/login");
+        return;
+      }
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(body?.error?.message ?? "Could not approve this expense.");
+        setApproveOpen(false);
+        router.refresh(); // show the server's current issues/state
+        return;
+      }
+      setApproveOpen(false);
+      router.refresh(); // page re-renders with the approved banner and a locked form
+    } catch {
+      setError("Could not reach the server.");
+      setApproveOpen(false);
+    } finally {
+      setApproving(false);
+    }
+  }
 
   function updateValue(key: keyof FormValues, value: string) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -285,11 +326,14 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
         )}
 
         {canEdit && (
-          <div className="mt-5 flex items-center justify-end gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
             {success && !isDirty && (
               <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
                 {success}
               </p>
+            )}
+            {!success && approveHint && (
+              <p className="mr-auto text-xs text-muted">{approveHint}</p>
             )}
             {isDirty && (
               <button
@@ -307,13 +351,50 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
             <button
               type="submit"
               disabled={!isDirty || isPending}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted disabled:hover:opacity-100"
             >
               {isPending ? "Saving…" : "Save draft"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setApproveOpen(true)}
+              disabled={!canApprove}
+              title={approveHint ?? "Approve this expense"}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted disabled:hover:opacity-100"
+            >
+              <CheckIcon className="size-4" /> Approve
             </button>
           </div>
         )}
       </form>
+
+      <ConfirmDialog
+        open={approveOpen}
+        title="Approve this expense?"
+        confirmLabel="Approve"
+        pending={approving}
+        onConfirm={approve}
+        onCancel={() => setApproveOpen(false)}
+      >
+        <p>
+          {initial.supplierName || "This expense"}
+          {initial.total && (
+            <>
+              {" "}· <span className="font-medium text-foreground">{initial.currencyCode} {initial.total}</span>
+            </>
+          )}
+        </p>
+        <p className="mt-2">
+          Approving locks these fields and records your approval in the audit trail. Approved expenses can be archived
+          but not edited.
+        </p>
+        {warningCount > 0 && (
+          <p className="mt-2 text-amber-700 dark:text-amber-400">
+            {warningCount} {warningCount === 1 ? "warning" : "warnings"} still to check — approve only if you&apos;ve
+            reviewed {warningCount === 1 ? "it" : "them"}.
+          </p>
+        )}
+      </ConfirmDialog>
     </section>
   );
 }

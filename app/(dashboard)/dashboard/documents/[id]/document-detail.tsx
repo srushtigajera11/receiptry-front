@@ -4,16 +4,18 @@ import type { ReactNode } from "react";
 import { getDocument, type DocumentDetail, type ValidationIssue } from "../../../../lib/documents";
 import { failureMessage, formatBytes, formatDate, formatDateTime, formatMoney } from "../../../../lib/format";
 import StatusBadge, { STATUS_META } from "../../../../_components/status-badge";
-import { AlertIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, FileIcon, ImageIcon } from "../../../../_components/icons";
+import { AlertIcon, ArchiveIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, FileIcon, ImageIcon } from "../../../../_components/icons";
 import ProcessButton from "../../process-button";
 import ProcessingWatcher from "../../processing-watcher";
 import EditableExpenseFields from "./editable-expense-fields";
+import ArchiveButton from "./archive-button";
+import AuditTimeline from "./audit-timeline";
 
 export default async function DocumentDetailView({ id }: { id: string }) {
   const detail = await getDocument(id);
   if (!detail) notFound();
 
-  const { document: doc, expense, issues, duplicates } = detail;
+  const { document: doc, expense, issues, duplicates, events } = detail;
   const fileUrl = `/api/documents/${doc.id}/file`;
   const isImage = doc.contentType.startsWith("image/");
   const inProgress = doc.status === "uploaded" || doc.status === "processing";
@@ -49,6 +51,9 @@ export default async function DocumentDetailView({ id }: { id: string }) {
 
         <div className="flex shrink-0 items-start gap-2">
           {doc.status === "failed" && <ProcessButton documentId={doc.id} label="Retry" />}
+          {doc.status !== "archived" && doc.status !== "processing" && (
+            <ArchiveButton documentId={doc.id} filename={doc.originalFilename} />
+          )}
           {doc.status === "uploaded" && <ProcessButton documentId={doc.id} label="Process" />}
           {doc.fileAvailable && (
             <>
@@ -73,6 +78,8 @@ export default async function DocumentDetailView({ id }: { id: string }) {
 
       {doc.status === "failed" && doc.failureCode && <FailureBanner code={doc.failureCode} attempts={doc.attemptCount} />}
       {(doc.status === "uploaded" || doc.status === "processing") && <ProgressBanner status={doc.status} />}
+      {expense?.reviewStatus === "approved" && doc.status === "approved" && <ApprovedBanner expense={expense} />}
+      {doc.status === "archived" && <ArchivedBanner />}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <FilePreview url={fileUrl} isImage={isImage} available={doc.fileAvailable} filename={doc.originalFilename} />
@@ -86,6 +93,7 @@ export default async function DocumentDetailView({ id }: { id: string }) {
           )}
           {duplicates.length > 0 && <DuplicatesCard duplicates={duplicates} />}
           <ProcessingCard detail={detail} />
+          <AuditTimeline events={events} currency={expense?.currencyCode ?? null} />
         </div>
       </div>
     </>
@@ -106,6 +114,33 @@ function FailureBanner({ code, attempts }: { code: string; attempts: number }) {
         <p className="mt-1 text-xs text-rose-600/80 dark:text-rose-300/70">
           Code <span className="font-mono">{code}</span> · {attempts} {attempts === 1 ? "attempt" : "attempts"} · use Retry to try again
         </p>
+      </div>
+    </div>
+  );
+}
+
+function ApprovedBanner({ expense }: { expense: NonNullable<DocumentDetail["expense"]> }) {
+  return (
+    <div role="status" className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-500/20 dark:bg-emerald-500/10">
+      <CheckIcon className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+      <div>
+        <p className="font-medium text-emerald-800 dark:text-emerald-200">Approved</p>
+        <p className="mt-0.5 text-emerald-700 dark:text-emerald-300">
+          {expense.approvedBy ? <>By {expense.approvedBy.email}</> : "Approved"}
+          {expense.approvedAt && <> on {formatDateTime(expense.approvedAt)}</>}. The fields are locked and ready for export.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ArchivedBanner() {
+  return (
+    <div role="status" className="flex items-start gap-3 rounded-xl border border-line bg-subtle p-4 text-sm">
+      <ArchiveIcon className="mt-0.5 size-5 shrink-0 text-muted" />
+      <div>
+        <p className="font-medium">Archived</p>
+        <p className="mt-0.5 text-muted">This document is out of the active workflow. Its file and full history are kept below.</p>
       </div>
     </div>
   );

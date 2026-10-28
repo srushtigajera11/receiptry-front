@@ -105,6 +105,26 @@ export type DocumentDetail = {
   } | null;
   issues: ValidationIssue[];
   duplicates: { id: string; originalFilename: string; status: DocumentStatus; reason: "SAME_FILE" | "SAME_DETAILS" }[];
+  events: AuditEvent[];
+};
+
+export type AuditEventType =
+  | "uploaded"
+  | "extraction_completed"
+  | "extraction_failed"
+  | "field_edited"
+  | "approved"
+  | "archived"
+  | "retry_requested"
+  | "exported";
+
+export type AuditEvent = {
+  id: string;
+  eventType: AuditEventType;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  createdAt: string;
+  actor: { email: string } | null; // null = system (worker)
 };
 
 // GET /api/documents/:id. Returns null when the document doesn't exist or
