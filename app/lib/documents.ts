@@ -39,18 +39,55 @@ export function isDocumentStatus(value: unknown): value is DocumentStatus {
   return typeof value === "string" && (DOCUMENT_STATUSES as readonly string[]).includes(value);
 }
 
+// Search/filter values as they appear in the URL (and are sent to the API as-is;
+// the API validates them). Amounts are in major units, e.g. "1500.50".
+export type ListFilters = {
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  minAmount?: string;
+  maxAmount?: string;
+};
+
+export const FILTER_KEYS = ["search", "dateFrom", "dateTo", "minAmount", "maxAmount"] as const;
+
+export function filtersFromSearchParams(params: Record<string, string | string[] | undefined>): ListFilters {
+  const filters: ListFilters = {};
+  for (const key of FILTER_KEYS) {
+    const value = params[key];
+    if (typeof value === "string" && value.trim() !== "") filters[key] = value.trim();
+  }
+  return filters;
+}
+
+export function hasFilters(filters: ListFilters) {
+  return FILTER_KEYS.some((key) => filters[key]);
+}
+
+export function appendFilters(query: URLSearchParams, filters: ListFilters) {
+  for (const key of FILTER_KEYS) {
+    const value = filters[key];
+    if (value) query.set(key, value);
+  }
+  return query;
+}
+
+export class InvalidFiltersError extends Error {}
+
 // GET /api/documents for the signed-in user's organization (the API scopes it).
 // Reads cookies(), so callers must render inside a <Suspense> boundary.
 export async function listDocuments(params: {
   page: number;
   status?: DocumentStatus | undefined;
   limit?: number;
+  filters?: ListFilters;
 }): Promise<DocumentListResponse> {
   const query = new URLSearchParams({
     page: String(params.page),
     limit: String(params.limit ?? 10),
   });
   if (params.status) query.set("status", params.status);
+  if (params.filters) appendFilters(query, params.filters);
 
   const response = await fetch(`${API_URL}/api/documents?${query}`, {
     headers: { cookie: (await cookies()).toString() },
@@ -59,6 +96,11 @@ export async function listDocuments(params: {
 
   if (response.status === 401) {
     redirect("/login");
+  }
+  if (response.status === 400) {
+    // Bad filter in the URL (e.g. a hand-edited date) — show it, don't crash the page
+    const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+    throw new InvalidFiltersError(body?.error?.message ?? "Invalid filters.");
   }
   if (!response.ok) {
     throw new Error(`Loading documents failed with status ${response.status}`);
