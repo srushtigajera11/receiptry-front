@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 // Accessible confirmation dialog built on the native <dialog> element
 // (focus trapping, Esc to close and the backdrop come from the browser).
+// m-auto: Tailwind's reset removes the browser's margin:auto that centres a modal dialog.
 export default function ConfirmDialog({
   open,
   title,
@@ -43,7 +44,7 @@ export default function ConfirmDialog({
       onClick={(event) => {
         if (event.target === ref.current && !pending) onCancel(); // click on the backdrop
       }}
-      className="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-card p-0 text-foreground shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-foreground shadow-xl"
     >
       <div className="p-5">
         <h2 className="text-base font-semibold">{title}</h2>

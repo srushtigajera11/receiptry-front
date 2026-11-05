@@ -5,7 +5,7 @@ import { FileIcon } from "../../../../_components/icons";
 // belongs to another organization (the API treats both the same).
 export default function DocumentNotFound() {
   return (
-    <div className="flex flex-col items-center rounded-xl border border-line bg-card px-6 py-16 text-center shadow-sm">
+    <div className="flex flex-col items-center rounded-2xl border border-line bg-card px-6 py-16 text-center shadow-sm">
       <span className="flex size-12 items-center justify-center rounded-full bg-subtle text-muted">
         <FileIcon className="size-6" />
       </span>

@@ -15,14 +15,14 @@ import {
 type EventStyle = { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; dot: string };
 
 const EVENT_STYLES: Record<AuditEventType, EventStyle> = {
-  uploaded: { label: "Uploaded", Icon: UploadIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300" },
-  extraction_completed: { label: "Fields extracted", Icon: SparkIcon, dot: "bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300" },
-  extraction_failed: { label: "Extraction failed", Icon: AlertIcon, dot: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300" },
-  retry_requested: { label: "Retry requested", Icon: RefreshIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-500/15 dark:text-slate-300" },
-  field_edited: { label: "Fields edited", Icon: PencilIcon, dot: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
-  approved: { label: "Approved", Icon: CheckIcon, dot: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300" },
-  archived: { label: "Archived", Icon: ArchiveIcon, dot: "bg-zinc-100 text-zinc-600 dark:bg-zinc-500/15 dark:text-zinc-300" },
-  exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300" },
+  uploaded: { label: "Uploaded", Icon: UploadIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-400/25 dark:text-slate-50" },
+  extraction_completed: { label: "Fields extracted", Icon: SparkIcon, dot: "bg-sky-50 text-sky-600 dark:bg-sky-400/25 dark:text-sky-50" },
+  extraction_failed: { label: "Extraction failed", Icon: AlertIcon, dot: "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50" },
+  retry_requested: { label: "Retry requested", Icon: RefreshIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-400/25 dark:text-slate-50" },
+  field_edited: { label: "Fields edited", Icon: PencilIcon, dot: "bg-amber-50 text-amber-700 dark:bg-amber-400/25 dark:text-amber-50" },
+  approved: { label: "Approved", Icon: CheckIcon, dot: "bg-emerald-50 text-emerald-600 dark:bg-emerald-400/25 dark:text-emerald-50" },
+  archived: { label: "Archived", Icon: ArchiveIcon, dot: "bg-zinc-100 text-zinc-600 dark:bg-zinc-400/25 dark:text-zinc-50" },
+  exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" },
 };
 
 const FIELD_LABELS: Record<string, string> = {
@@ -60,11 +60,11 @@ function EditDiff({ event, currency }: { event: AuditEvent; currency: string | n
           <div key={field} className="flex flex-wrap items-baseline gap-x-2">
             <dt className="w-28 shrink-0 text-muted">{FIELD_LABELS[field] ?? field}</dt>
             <dd className="min-w-0">
-              <span className="text-rose-600 line-through decoration-rose-400/60 dark:text-rose-400">
+              <span className="text-rose-600 line-through decoration-rose-400/60 dark:text-rose-50">
                 {oldValue ?? <em className="not-italic text-muted">empty</em>}
               </span>
               <span className="mx-1.5 text-muted" aria-label="changed to">→</span>
-              <span className="font-medium text-emerald-700 dark:text-emerald-400">
+              <span className="font-medium text-emerald-700 dark:text-emerald-50">
                 {newValue ?? <em className="not-italic text-muted">empty</em>}
               </span>
             </dd>
@@ -95,7 +95,7 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
       ) : null;
     case "uploaded":
       return typeof after.duplicateOfDocumentId === "string" ? (
-        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">Same file as an earlier upload</p>
+        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-50">Same file as an earlier upload</p>
       ) : null;
     default:
       return null;
@@ -106,7 +106,7 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
 // extraction, edits, approval and retry events).
 export default function AuditTimeline({ events, currency }: { events: AuditEvent[]; currency: string | null }) {
   return (
-    <section className="rounded-xl border border-line bg-card shadow-sm">
+    <section className="rounded-2xl border border-line bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Activity</h3>
         <span className="text-xs text-muted">

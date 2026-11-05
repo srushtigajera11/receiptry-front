@@ -28,16 +28,16 @@ export default async function DocumentDetailView({ id }: { id: string }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span
-            className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+            className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${
               isImage
-                ? "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300"
-                : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300"
+                ? "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50"
+                : "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50"
             }`}
           >
             {isImage ? <ImageIcon className="size-5" /> : <FileIcon className="size-5" />}
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-xl font-semibold tracking-tight" title={doc.originalFilename}>
+            <h2 className="glass-title truncate text-xl font-semibold tracking-tight" title={doc.originalFilename}>
               {doc.originalFilename}
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
@@ -106,12 +106,12 @@ export default async function DocumentDetailView({ id }: { id: string }) {
 
 function FailureBanner({ code, attempts }: { code: string; attempts: number }) {
   return (
-    <div role="alert" className="flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm dark:border-rose-500/20 dark:bg-rose-500/10">
-      <AlertIcon className="mt-0.5 size-5 shrink-0 text-rose-600 dark:text-rose-400" />
+    <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm dark:border-white/30 dark:bg-rose-400/25">
+      <AlertIcon className="mt-0.5 size-5 shrink-0 text-rose-600 dark:text-rose-50" />
       <div>
-        <p className="font-medium text-rose-800 dark:text-rose-200">Processing failed</p>
-        <p className="mt-0.5 text-rose-700 dark:text-rose-300">{failureMessage(code)}</p>
-        <p className="mt-1 text-xs text-rose-600/80 dark:text-rose-300/70">
+        <p className="font-medium text-rose-800 dark:text-rose-50">Processing failed</p>
+        <p className="mt-0.5 text-rose-700 dark:text-rose-50">{failureMessage(code)}</p>
+        <p className="mt-1 text-xs text-rose-600/80 dark:text-rose-50/70">
           Code <span className="font-mono">{code}</span> · {attempts} {attempts === 1 ? "attempt" : "attempts"} · use Retry to try again
         </p>
       </div>
@@ -121,11 +121,11 @@ function FailureBanner({ code, attempts }: { code: string; attempts: number }) {
 
 function ApprovedBanner({ expense }: { expense: NonNullable<DocumentDetail["expense"]> }) {
   return (
-    <div role="status" className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-emerald-500/20 dark:bg-emerald-500/10">
-      <CheckIcon className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+    <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-white/30 dark:bg-emerald-400/25">
+      <CheckIcon className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-50" />
       <div>
-        <p className="font-medium text-emerald-800 dark:text-emerald-200">Approved</p>
-        <p className="mt-0.5 text-emerald-700 dark:text-emerald-300">
+        <p className="font-medium text-emerald-800 dark:text-emerald-50">Approved</p>
+        <p className="mt-0.5 text-emerald-700 dark:text-emerald-50">
           {expense.approvedBy ? <>By {expense.approvedBy.email}</> : "Approved"}
           {expense.approvedAt && <> on {formatDateTime(expense.approvedAt)}</>}. The fields are locked and ready for export.
         </p>
@@ -136,7 +136,7 @@ function ApprovedBanner({ expense }: { expense: NonNullable<DocumentDetail["expe
 
 function ArchivedBanner() {
   return (
-    <div role="status" className="flex items-start gap-3 rounded-xl border border-line bg-subtle p-4 text-sm">
+    <div role="status" className="flex items-start gap-3 rounded-2xl border border-line bg-subtle p-4 text-sm">
       <ArchiveIcon className="mt-0.5 size-5 shrink-0 text-muted" />
       <div>
         <p className="font-medium">Archived</p>
@@ -148,7 +148,7 @@ function ArchivedBanner() {
 
 function ProgressBanner({ status }: { status: "uploaded" | "processing" }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-200">
+    <div className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800 dark:border-white/30 dark:bg-sky-400/25 dark:text-sky-50">
       <span className="size-2 animate-pulse rounded-full bg-sky-500" aria-hidden="true" />
       {status === "processing"
         ? "Reading the document… extracted fields will appear here automatically."
@@ -163,7 +163,7 @@ function ProgressBanner({ status }: { status: "uploaded" | "processing" }) {
 
 function FilePreview({ url, isImage, available, filename }: { url: string; isImage: boolean; available: boolean; filename: string }) {
   return (
-    <section aria-label="Original document" className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
+    <section aria-label="Original document" className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
       <div className="border-b border-line px-4 py-2.5 text-xs font-medium text-muted">Original document</div>
       {!available ? (
         <div className="flex h-[480px] flex-col items-center justify-center gap-2 bg-subtle/50 px-6 text-center">
@@ -190,7 +190,7 @@ function FilePreview({ url, isImage, available, filename }: { url: string; isIma
 
 function Card({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-card shadow-sm">
+    <section className="rounded-2xl border border-line bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">{title}</h3>
         {action}
@@ -206,7 +206,7 @@ function IssuesCard({ issues }: { issues: ValidationIssue[] }) {
 
   if (issues.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-200">
+      <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-white/30 dark:bg-emerald-400/25 dark:text-emerald-50">
         <CheckIcon className="size-5 shrink-0" />
         All checks passed — ready for review.
       </div>
@@ -218,9 +218,9 @@ function IssuesCard({ issues }: { issues: ValidationIssue[] }) {
       title="Checks"
       action={
         <span className="text-xs text-muted">
-          {errors.length > 0 && <span className="text-rose-600 dark:text-rose-400">{errors.length} to fix</span>}
+          {errors.length > 0 && <span className="text-rose-600 dark:text-rose-50">{errors.length} to fix</span>}
           {errors.length > 0 && warnings.length > 0 && " · "}
-          {warnings.length > 0 && <span className="text-amber-700 dark:text-amber-400">{warnings.length} to check</span>}
+          {warnings.length > 0 && <span className="text-amber-700 dark:text-amber-50">{warnings.length} to check</span>}
         </span>
       }
     >
@@ -296,13 +296,13 @@ function ExtractedFieldsCard({
               <dt className="text-sm text-muted">{label}</dt>
               <dd className="flex items-center gap-2 text-right text-sm">
                 {typeof confidence === "number" && confidence > 0 && confidence < 0.8 && (
-                  <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+                  <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-400/25 dark:text-amber-50">
                     {Math.round(confidence * 100)}%
                   </span>
                 )}
                 <span
                   className={`font-medium ${kind === "money" ? "tabular-nums" : ""} ${
-                    hasError ? "text-rose-600 dark:text-rose-400" : hasWarning ? "text-amber-700 dark:text-amber-400" : ""
+                    hasError ? "text-rose-600 dark:text-rose-50" : hasWarning ? "text-amber-700 dark:text-amber-50" : ""
                   }`}
                 >
                   {value ?? <span className="font-normal text-muted/70">Not found</span>}
@@ -370,18 +370,18 @@ export function DocumentDetailSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading document">
       <div className="flex items-center gap-3">
-        <div className="size-11 animate-pulse rounded-xl bg-subtle" />
+        <div className="size-11 animate-pulse rounded-2xl bg-subtle" />
         <div className="space-y-2">
           <div className="h-5 w-64 animate-pulse rounded bg-subtle" />
           <div className="h-3.5 w-40 animate-pulse rounded bg-subtle" />
         </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="h-[480px] animate-pulse rounded-xl border border-line bg-card" />
+        <div className="h-[480px] animate-pulse rounded-2xl border border-line bg-card" />
         <div className="space-y-5">
-          <div className="h-12 animate-pulse rounded-xl border border-line bg-card" />
-          <div className="h-72 animate-pulse rounded-xl border border-line bg-card" />
-          <div className="h-48 animate-pulse rounded-xl border border-line bg-card" />
+          <div className="h-12 animate-pulse rounded-2xl border border-line bg-card" />
+          <div className="h-72 animate-pulse rounded-2xl border border-line bg-card" />
+          <div className="h-48 animate-pulse rounded-2xl border border-line bg-card" />
         </div>
       </div>
     </div>

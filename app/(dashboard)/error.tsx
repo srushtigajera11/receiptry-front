@@ -12,8 +12,8 @@ export default function DashboardError({ error, retry }: { error: unknown; retry
   }, [error]);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-xl border border-line bg-card px-6 py-12 text-center shadow-sm">
-      <span className="flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-line bg-card px-6 py-12 text-center shadow-sm">
+      <span className="flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50">
         <AlertIcon className="size-6" />
       </span>
       <h2 className="mt-4 text-base font-semibold">Couldn&apos;t load this page</h2>

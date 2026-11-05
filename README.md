@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Receiptry — frontend
 
-## Getting Started
+Next.js frontend for **Receiptry — Invoice Review Workbench**: a dashboard to upload invoices and receipts, watch them get processed, review extracted fields next to the original document, approve them with an audit trail, and export approved expenses as CSV.
 
-First, run the development server:
+API: [receiptry-api](https://github.com/srushtigajera11/receiptry-api) · Deployment guide: [receiptry-api/docs/DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md)
+
+## Highlights
+
+- **One origin** — all API calls go to `/api/*`, which Next rewrites to the Express API, so the session cookie is first-party (no CORS / third-party cookies)
+- **Server Components + Cache Components** — pages render on the server; data that depends on the session or URL streams in behind `<Suspense>` with skeletons
+- **URL-driven lists** — status tabs, search, date/amount filters and pagination live in the query string (bookmarkable), via `next/form`
+- **Uploads** — drag & drop with per-file progress; uploads straight to object storage with signed URLs in production, multipart locally
+- **Review screen** — PDF/image preview beside an editable form with inline validation, Save draft, Approve (confirmation dialog), Archive, activity timeline
+- **Theming** — design tokens in `app/globals.css` with automatic dark mode; responsive down to phone width
+
+## Tech stack
+
+Next.js 16 (App Router, Cache Components, Turbopack) · React 19 · TypeScript · Tailwind CSS 4
+
+## Getting started
+
+Run the [API](https://github.com/srushtigajera11/receiptry-api) first (default `http://localhost:4000`), then:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # only needed if the API isn't on localhost:4000
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Log in with `demo@receiptry.com` / `demo1234` (created by the API's seed).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | |
+|---|---|
+| `dev` | Development server |
+| `build` / `start` | Production build / server |
+| `typecheck` | `tsc --noEmit` |
+| `lint` | ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configuration
 
-## Learn More
+| Variable | Where | Notes |
+|---|---|---|
+| `API_URL` | server-side only | Express API base URL. Used by the `/api` rewrite (fixed at **build** time) and by server-side fetches (read at **run** time) — set it for both on Vercel. |
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  login/                         Login page (Client Component form)
+  (dashboard)/layout.tsx         App shell: sidebar, header, user menu
+  (dashboard)/dashboard/         Documents: upload, stats, filters, table, export
+  (dashboard)/dashboard/documents/[id]/   Detail: preview, review form, approval, timeline
+  _components/                   Shared UI (icons, logo, status badge, confirm dialog)
+  lib/                           Server-only data access (auth, documents) + formatting
+proxy.ts                         Rejects oversized multipart uploads before proxying
+next.config.ts                   /api rewrite, redirects, security headers
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploying to Vercel
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Import the repo in Vercel, set `API_URL` to the Render API URL (Production + Preview) and deploy. Full walkthrough including Render, Neon, Upstash and R2: [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md).

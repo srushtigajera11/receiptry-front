@@ -10,6 +10,27 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },
+  // The app starts at the dashboard (which sends signed-out users to /login)
+  async redirects() {
+    return [{ source: "/", destination: "/dashboard", permanent: false }];
+  },
+  // Baseline security headers for every page. The PDF preview iframe loads
+  // our own /api/... URL (which may redirect to a signed R2 URL) — framing
+  // *other* sites' pages isn't needed, and nobody may frame ours.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
+  poweredByHeader: false,
   experimental: {
     agentFeedback: true,
     // Requests through the /api rewrite are buffered up to this size (default

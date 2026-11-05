@@ -174,8 +174,8 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
 
   function fieldBorder(field: string) {
     const fieldIssues = issuesFor(field);
-    if (fieldIssues.some((i) => i.severity === "error")) return "border-rose-400 dark:border-rose-500/60";
-    if (fieldIssues.length > 0) return "border-amber-400 dark:border-amber-500/60";
+    if (fieldIssues.some((i) => i.severity === "error")) return "border-rose-400 dark:border-rose-200";
+    if (fieldIssues.length > 0) return "border-amber-400 dark:border-amber-200";
     return "border-line";
   }
 
@@ -187,7 +187,7 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
         {matching.map((issue) => (
           <li
             key={issue.code}
-            className={`text-xs ${issue.severity === "error" ? "text-rose-600 dark:text-rose-400" : "text-amber-700 dark:text-amber-400"}`}
+            className={`text-xs ${issue.severity === "error" ? "text-rose-600 dark:text-rose-50" : "text-amber-700 dark:text-amber-50"}`}
           >
             {issue.message}
           </li>
@@ -200,7 +200,7 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
     const score = expense.confidenceByField?.[field];
     if (typeof score !== "number" || score <= 0 || score >= 0.8) return null;
     return (
-      <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[10px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+      <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[10px] font-medium text-amber-700 dark:bg-amber-400/25 dark:text-amber-50">
         {Math.round(score * 100)}% sure
       </span>
     );
@@ -257,11 +257,11 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
   }
 
   return (
-    <section className="rounded-xl border border-line bg-card shadow-sm">
+    <section className="rounded-2xl border border-line bg-card shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Extracted fields</h3>
         {canEdit && isDirty && !isPending && (
-          <span className="text-xs font-medium text-amber-700 dark:text-amber-400">Unsaved changes</span>
+          <span className="text-xs font-medium text-amber-700 dark:text-amber-50">Unsaved changes</span>
         )}
       </div>
 
@@ -320,7 +320,7 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
         </fieldset>
 
         {error && (
-          <p role="alert" className="mt-4 text-sm text-rose-600 dark:text-rose-400">
+          <p role="alert" className="mt-4 text-sm text-rose-600 dark:text-rose-50">
             {error}
           </p>
         )}
@@ -328,7 +328,7 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
         {canEdit && (
           <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
             {success && !isDirty && (
-              <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">
+              <p role="status" className="text-sm text-emerald-700 dark:text-emerald-50">
                 {success}
               </p>
             )}
@@ -389,7 +389,7 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
           but not edited.
         </p>
         {warningCount > 0 && (
-          <p className="mt-2 text-amber-700 dark:text-amber-400">
+          <p className="mt-2 text-amber-700 dark:text-amber-50">
             {warningCount} {warningCount === 1 ? "warning" : "warnings"} still to check — approve only if you&apos;ve
             reviewed {warningCount === 1 ? "it" : "them"}.
           </p>

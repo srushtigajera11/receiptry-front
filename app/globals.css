@@ -27,7 +27,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jost);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -50,3 +50,342 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* ===========================================================================
+   Glass theme — the signed-in panel and login (class "glass" on their root)
+   ===========================================================================
+   Frosted, translucent panels over a vivid gradient with soft colour blooms.
+   It works by re-pointing the design tokens above, so components keep their
+   classes (bg-card, border-line, text-muted, bg-accent …) and pick up glass.
+   Inside .glass the `dark:` variant also applies: those variants were written
+   for light text on a coloured background, which is exactly what glass needs. */
+
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    @slot;
+  }
+  &:where(.glass, .glass *) {
+    @slot;
+  }
+}
+
+/* Brand palette. "Ink" is a near-black taken from the navy end: the base stays
+   neutral and dark so the palette reads as light and accents, not a blue wash. */
+:root {
+  --glass-mist: #f2e6ee;
+  --glass-blush: #ffccf2;
+  --glass-periwinkle: #977dff;
+  --glass-blue: #0033ff;
+  --glass-indigo: #0600ab;
+  --glass-navy: #00033d;
+  --glass-ink: #05040f;
+  --glass-fill: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(242, 230, 238, 0.12);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass {
+  --background: transparent;
+  --foreground: #ffffff;
+  --canvas: transparent;
+  --card: var(--glass-fill);
+  --subtle: rgba(255, 255, 255, 0.06);
+  --line: var(--glass-border);
+  --muted: rgba(242, 230, 238, 0.66);
+  --accent: var(--glass-mist);
+  --accent-soft: rgba(151, 125, 255, 0.2);
+  --accent-foreground: var(--glass-indigo);
+  position: relative;
+  isolation: isolate; /* keeps the backdrop's negative z-index inside the panel */
+  color: #ffffff;
+}
+
+/* Overscroll / rubber-band areas match the base instead of flashing white */
+body:has(.glass) {
+  background: var(--glass-ink);
+}
+
+/* Fixed backdrop behind everything (rendered by <GlassBackdrop />): ink base,
+   a periwinkle spotlight from the top, slowly drifting aurora blobs, a faint
+   grid that fades out, and film grain. The glass panels blur this layer. */
+.glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -12%, rgba(151, 125, 255, 0.2), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 100% 110%, rgba(0, 3, 61, 0.9), transparent 70%),
+    var(--glass-ink);
+}
+
+/* Fine grid, visible only near the top */
+.glass-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(242, 230, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 230, 238, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Film grain: breaks up gradient banding and gives the glass a tactile feel */
+.glass-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.glass-blob {
+  position: absolute;
+  width: 32rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(100px);
+  will-change: transform;
+  animation: glass-drift 28s ease-in-out infinite alternate;
+}
+.glass-blob-periwinkle {
+  background: var(--glass-periwinkle);
+  opacity: 0.32;
+}
+.glass-blob-blush {
+  background: var(--glass-blush);
+  opacity: 0.14;
+  animation-duration: 34s;
+  animation-delay: -9s;
+  animation-direction: alternate-reverse;
+}
+.glass-blob-blue {
+  background: var(--glass-blue);
+  opacity: 0.22;
+  animation-duration: 40s;
+  animation-delay: -17s;
+}
+
+@keyframes glass-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(14vw, 10vh, 0) scale(1.15);
+  }
+  66% {
+    transform: translate3d(-6vw, 18vh, 0) scale(0.9);
+  }
+  100% {
+    transform: translate3d(8vw, -6vh, 0) scale(1.05);
+  }
+}
+
+/* Frosted surfaces: every card-coloured panel (not form fields, which stay
+   simply translucent so text stays crisp and blur layers don't stack up) */
+.glass .bg-card:not(input, textarea, select) {
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* Lit top edge, like real glass catching light, plus a deep soft shadow */
+.glass .shadow-sm {
+  box-shadow:
+    var(--glass-edge),
+    0 10px 40px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Fluted (reeded) glass: soft vertical ribs over a stronger blur — sidebar,
+   header and stat tiles. */
+.glass-fluted {
+  border-color: var(--glass-border);
+  background-color: rgba(255, 255, 255, 0.025);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(242, 230, 238, 0.045) 0,
+      rgba(242, 230, 238, 0.015) 8px,
+      rgba(242, 230, 238, 0) 14px,
+      rgba(0, 0, 0, 0.12) 20px,
+      rgba(242, 230, 238, 0.045) 22px
+    ),
+    linear-gradient(180deg, rgba(255, 204, 242, 0.04), rgba(151, 125, 255, 0.02));
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* Gradient page titles: white into blush and a light periwinkle (large bold
+   text on the ink base; every stop is well above 4.5:1) */
+.glass-title {
+  width: fit-content; /* the gradient spans the words, not the whole row */
+  max-width: 100%;
+  background: linear-gradient(100deg, #ffffff 0%, var(--glass-blush) 55%, #c4b5ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary buttons: mist pill with a periwinkle glow and a gentle lift */
+.glass .bg-accent:is(button, a) {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 6px 24px -8px rgba(151, 125, 255, 0.6);
+  transition:
+    transform 200ms var(--glass-ease),
+    box-shadow 200ms var(--glass-ease),
+    opacity 150ms ease;
+}
+.glass .bg-accent:is(button, a):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(255, 204, 242, 0.6),
+    0 10px 32px -6px rgba(151, 125, 255, 0.75);
+}
+
+/* Stat tiles: lift on hover with a light sweep across the ribs */
+.glass main .glass-fluted {
+  transition:
+    transform 300ms var(--glass-ease),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.glass main .glass-fluted::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.1) 50%, transparent 65%);
+  transform: translateX(-100%);
+}
+.glass main .glass-fluted:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 204, 242, 0.3);
+  box-shadow:
+    var(--glass-edge),
+    0 16px 40px -12px rgba(151, 125, 255, 0.45);
+}
+.glass main .glass-fluted:hover::after {
+  transform: translateX(100%);
+  transition: transform 900ms var(--glass-ease);
+}
+
+/* Entrance: each block of a page rises in, slightly staggered. `backwards`
+   (not `both`) so no transform is left behind once it has played. */
+@keyframes glass-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+.glass main > * > *,
+.glass main .grid > .glass-fluted,
+.glass .glass-card-in {
+  animation: glass-rise 600ms var(--glass-ease) backwards;
+}
+.glass main > * > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.glass main > * > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.glass main > * > :nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+.glass main .grid > .glass-fluted:nth-child(2) {
+  animation-delay: 70ms;
+}
+.glass main .grid > .glass-fluted:nth-child(3) {
+  animation-delay: 140ms;
+}
+.glass main .grid > .glass-fluted:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+/* Active navigation item: soft periwinkle glass with a glowing edge */
+.glass nav [aria-current="page"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(151, 125, 255, 0.35),
+    0 0 24px -6px rgba(151, 125, 255, 0.5);
+}
+
+/* Visible focus on every control */
+.glass :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--glass-blush);
+  outline-offset: 3px;
+}
+
+/* Typography (Futura-style, like the brand reference): bold display headings,
+   bold uppercase labels with wide tracking */
+.glass :is(h1, h2) {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.glass .uppercase {
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+/* Slim translucent scrollbars instead of the bright default ones */
+.glass,
+.glass * {
+  scrollbar-color: rgba(242, 230, 238, 0.25) transparent;
+  scrollbar-width: thin;
+}
+
+.glass ::selection {
+  background: rgba(255, 204, 242, 0.35);
+  color: #ffffff;
+}
+
+/* Date pickers: light calendar icon on dark glass */
+.glass input[type="date"] {
+  color-scheme: dark;
+}
+
+/* Modal backdrop: a frosted veil */
+.glass dialog::backdrop {
+  background: rgba(5, 4, 15, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    --card: #0d0c22;
+    --subtle: #17153a;
+  }
+  .glass .bg-card:not(input, textarea, select),
+  .glass-fluted,
+  .glass dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-fluted {
+    background-color: #0d0c22;
+    background-image: none;
+  }
+  .glass-blob,
+  .glass-backdrop::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-blob,
+  .glass main *,
+  .glass .glass-card-in {
+    animation: none !important;
+  }
+  .glass .bg-accent:is(button, a):not(:disabled):hover,
+  .glass main .glass-fluted:hover {
+    transform: none;
+  }
+  .glass main .glass-fluted::after {
+    display: none;
+  }
+}
+

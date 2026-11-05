@@ -5,14 +5,16 @@ import { getCurrentUser } from "../lib/auth";
 import LogoutButton from "../logout-button";
 import Logo from "../_components/logo";
 import { DocumentsIcon } from "../_components/icons";
+import GlassBackdrop from "../_components/glass-backdrop";
 
 // App shell for every signed-in page. The shell itself is static; only the
 // parts that read the session (user menu, org card) stream in behind
 // <Suspense>, which Cache Components requires for cookie reads.
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-1 bg-canvas text-foreground">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-card md:flex">
+    <div className="glass flex min-h-screen flex-1 text-foreground">
+      <GlassBackdrop />
+      <aside className="glass-fluted sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r md:flex">
         <div className="flex h-16 items-center border-b border-line px-5">
           <Logo />
         </div>
@@ -37,7 +39,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-line bg-card/80 px-4 backdrop-blur md:px-8">
+        <header className="glass-fluted sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b px-4 md:px-8">
           <div className="flex items-center gap-3">
             <div className="md:hidden">
               <Logo />

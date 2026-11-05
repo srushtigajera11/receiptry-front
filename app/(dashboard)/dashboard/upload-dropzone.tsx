@@ -38,34 +38,94 @@ type UploadResult =
   | { ok: true; duplicateOf: string | null }
   | { ok: false; message: string; unauthenticated?: boolean };
 
+type UploadResponse = { duplicateOf?: { originalFilename: string } | null; error?: { message?: string } } | null;
+
 // XMLHttpRequest instead of fetch: fetch can't report upload progress.
-function uploadFile(file: File, onProgress: (percent: number) => void): Promise<UploadResult> {
+function sendWithProgress(
+  method: "POST" | "PUT",
+  url: string,
+  body: Document | XMLHttpRequestBodyInit,
+  headers: Record<string, string>,
+  onProgress: (percent: number) => void,
+): Promise<{ status: number; body: unknown }> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/documents");
+    xhr.open(method, url);
     xhr.responseType = "json";
-
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
     };
-    xhr.onload = () => {
-      const body = xhr.response as
-        | { duplicateOf?: { originalFilename: string } | null; error?: { message?: string } }
-        | null;
-      if (xhr.status === 201) {
-        resolve({ ok: true, duplicateOf: body?.duplicateOf?.originalFilename ?? null });
-      } else if (xhr.status === 401) {
-        resolve({ ok: false, message: "Your session has expired.", unauthenticated: true });
-      } else {
-        resolve({ ok: false, message: body?.error?.message ?? `Upload failed (${xhr.status}).` });
-      }
-    };
-    xhr.onerror = () => resolve({ ok: false, message: "Could not reach the server." });
-
-    const form = new FormData();
-    form.append("file", file);
-    xhr.send(form);
+    xhr.onload = () => resolve({ status: xhr.status, body: xhr.response });
+    xhr.onerror = () => resolve({ status: 0, body: null }); // network / CORS failure
+    xhr.send(body);
   });
+}
+
+function toResult(status: number, body: UploadResponse, okStatuses: number[]): UploadResult {
+  if (okStatuses.includes(status)) return { ok: true, duplicateOf: body?.duplicateOf?.originalFilename ?? null };
+  if (status === 401) return { ok: false, message: "Your session has expired.", unauthenticated: true };
+  if (status === 0) return { ok: false, message: "Could not reach the server." };
+  return { ok: false, message: body?.error?.message ?? `Upload failed (${status}).` };
+}
+
+// Local development: the file goes to the API as multipart form data.
+async function uploadMultipart(file: File, onProgress: (percent: number) => void): Promise<UploadResult> {
+  const form = new FormData();
+  form.append("file", file);
+  const { status, body } = await sendWithProgress("POST", "/api/documents", form, {}, onProgress);
+  return toResult(status, body as UploadResponse, [201]);
+}
+
+function declaredType(file: File) {
+  if (ACCEPTED_TYPES.includes(file.type)) return file.type;
+  if (/\.pdf$/i.test(file.name)) return "application/pdf";
+  if (/\.png$/i.test(file.name)) return "image/png";
+  return "image/jpeg";
+}
+
+// Production (Cloudflare R2): the browser uploads straight to storage with a
+// short-lived signed URL, so 10 MB files never pass through the Vercel proxy.
+// The API then checks the stored file's real bytes, exactly like multipart.
+// If the API has no object storage (local disk) it answers 501 → multipart.
+async function uploadFile(file: File, onProgress: (percent: number) => void): Promise<UploadResult> {
+  let session: Response;
+  try {
+    session = await fetch("/api/documents/uploads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: file.name, contentType: declaredType(file), sizeBytes: file.size }),
+    });
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
+  if (session.status === 501) return uploadMultipart(file, onProgress);
+
+  const sessionBody = (await session.json().catch(() => null)) as
+    | { uploadUrl: string; headers: Record<string, string>; ticket: string; error?: { message?: string } }
+    | null;
+  if (!session.ok || !sessionBody?.uploadUrl) {
+    return toResult(session.status, sessionBody as UploadResponse, []);
+  }
+
+  const put = await sendWithProgress("PUT", sessionBody.uploadUrl, file, sessionBody.headers, (percent) =>
+    onProgress(Math.min(percent, 99)),
+  );
+  if (put.status < 200 || put.status >= 300) {
+    return { ok: false, message: "The file couldn't be uploaded to storage. Please try again." };
+  }
+
+  try {
+    const complete = await fetch("/api/documents/uploads/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket: sessionBody.ticket }),
+    });
+    const body = (await complete.json().catch(() => null)) as UploadResponse;
+    return toResult(complete.status, body, [200, 201]);
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
 }
 
 export default function UploadDropzone() {
@@ -136,7 +196,7 @@ export default function UploadDropzone() {
   const finished = items.filter((item) => item.state === "done" || item.state === "error");
 
   return (
-    <section className="rounded-xl border border-line bg-card p-4 shadow-sm">
+    <section className="rounded-2xl border border-line bg-card p-4 shadow-sm">
       <div
         role="button"
         tabIndex={0}
@@ -208,9 +268,9 @@ function UploadRow({ item }: { item: UploadItem }) {
       <span
         className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
           isError
-            ? "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300"
+            ? "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50"
             : isDone
-              ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300"
+              ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-400/25 dark:text-emerald-50"
               : "bg-subtle text-muted"
         }`}
       >
@@ -230,7 +290,7 @@ function UploadRow({ item }: { item: UploadItem }) {
             <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${item.progress}%` }} />
           </div>
         ) : (
-          <p className={`mt-0.5 text-xs ${isError ? "text-rose-600 dark:text-rose-400" : item.message ? "text-amber-700 dark:text-amber-400" : "text-muted"}`}>
+          <p className={`mt-0.5 text-xs ${isError ? "text-rose-600 dark:text-rose-50" : item.message ? "text-amber-700 dark:text-amber-50" : "text-muted"}`}>
             {item.message ?? "Uploaded"}
           </p>
         )}

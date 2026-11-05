@@ -47,9 +47,9 @@ export default async function DocumentsSection({ searchParams }: { searchParams:
     if (!(error instanceof InvalidFiltersError)) throw error;
     // e.g. a hand-edited URL with dateFrom=2026-13-40 — keep the page usable
     return (
-      <section className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
         <FilterBar filters={filters} status={status} />
-        <div role="alert" className="flex items-center gap-3 px-4 py-6 text-sm text-rose-700 dark:text-rose-300">
+        <div role="alert" className="flex items-center gap-3 px-4 py-6 text-sm text-rose-700 dark:text-rose-50">
           <AlertIcon className="size-5 shrink-0" />
           {error.message}
         </div>
@@ -61,7 +61,7 @@ export default async function DocumentsSection({ searchParams }: { searchParams:
     <>
       <StatCards counts={result.statusCounts} />
 
-      <section className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
         <FilterBar filters={filters} status={status} />
         <ResultsBar total={result.pagination.total} approvedCount={result.statusCounts.approved} filters={filters} />
         <StatusTabs active={status} counts={result.statusCounts} filters={filters} />
@@ -160,7 +160,7 @@ function StatCards({ counts }: { counts: DocumentListResponse["statusCounts"] })
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       {cards.map((card) => (
-        <div key={card.label} className="relative overflow-hidden rounded-xl border border-line bg-card p-4 shadow-sm">
+        <div key={card.label} className="glass-fluted relative overflow-hidden rounded-2xl border p-4 shadow-sm">
           <span className={`absolute inset-y-0 left-0 w-1 ${card.accent}`} aria-hidden="true" />
           <p className="text-xs font-medium text-muted">{card.label}</p>
           <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{card.value}</p>
@@ -268,7 +268,7 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
         <div className="flex items-center gap-3">
           <span
             className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
-              isImage ? "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-300" : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300"
+              isImage ? "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" : "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50"
             }`}
           >
             <TypeIcon className="size-[18px]" />
@@ -283,7 +283,7 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
             </Link>
             <p className="text-xs text-muted">
               {doc.failureCode ? (
-                <span className="text-rose-600 dark:text-rose-400">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
+                <span className="text-rose-600 dark:text-rose-50">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
               ) : isImage ? (
                 "Image"
               ) : (
@@ -412,10 +412,10 @@ export function DocumentsSkeleton() {
     <div className="space-y-6" aria-busy="true" aria-label="Loading documents">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-[92px] animate-pulse rounded-xl border border-line bg-card" />
+          <div key={i} className="h-[92px] animate-pulse rounded-2xl border border-line bg-card" />
         ))}
       </div>
-      <div className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="overflow-hidden rounded-2xl border border-line bg-card">
         <div className="h-12 border-b border-line" />
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="flex items-center gap-4 border-b border-line px-4 py-3.5 last:border-0">

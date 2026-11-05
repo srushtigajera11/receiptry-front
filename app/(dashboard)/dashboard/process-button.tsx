@@ -43,7 +43,7 @@ export default function ProcessButton({ documentId, label }: { documentId: strin
         {pending ? "Starting…" : label}
       </button>
       {error && (
-        <p role="alert" className="max-w-[160px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-400">
+        <p role="alert" className="max-w-[160px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-50">
           {error}
         </p>
       )}

@@ -48,7 +48,7 @@ export default function ArchiveButton({ documentId, filename }: { documentId: st
         <ArchiveIcon className="size-4" /> Archive
       </button>
       {error && (
-        <p role="alert" className="max-w-[200px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-400">
+        <p role="alert" className="max-w-[200px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-50">
           {error}
         </p>
       )}

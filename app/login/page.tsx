@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Logo from "../_components/logo";
+import GlassBackdrop from "../_components/glass-backdrop";
 import LoginForm from "./login-form";
 
 export const metadata: Metadata = {
@@ -7,11 +9,21 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <main className="glass flex flex-1 items-center justify-center px-4 py-16">
+      <GlassBackdrop />
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-semibold">Receiptry</h1>
-        <p className="mt-1 text-sm text-neutral-500">Log in to review your invoices.</p>
-        <LoginForm />
+        <div className="mb-6 flex justify-center">
+          <Logo />
+        </div>
+        <div className="glass-card-in rounded-3xl border border-line bg-card p-7 shadow-sm">
+          <h1 className="glass-title text-lg font-semibold">Log in</h1>
+          <p className="mt-1 text-sm text-muted">Review, correct and approve your invoices.</p>
+          <LoginForm />
+        </div>
+        <p className="mt-4 text-center text-xs text-muted">
+          Demo account: <span className="font-medium text-foreground">demo@receiptry.com</span> /{" "}
+          <span className="font-medium text-foreground">demo1234</span>
+        </p>
       </div>
     </main>
   );
