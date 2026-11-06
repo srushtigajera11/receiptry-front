@@ -27,7 +27,7 @@ cp .env.example .env.local     # only needed if the API isn't on localhost:4000
 npm run dev                    # http://localhost:3000
 ```
 
-Log in with `demo@receiptry.com` / `demo1234` (created by the API's seed).
+Log in with `demo@receiptry.com` / `demo1234` (created by the API's seed), or create your own account at `/signup` — each sign-up gets its own private organization.
 
 | Script | |
 |---|---|
