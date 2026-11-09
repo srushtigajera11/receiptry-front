@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="420" viewBox="0 0 1500 420" role="img" aria-labelledby="title desc">
+  <title id="title">Receiptry</title>
+  <desc id="desc">Receiptry logo: a receipt with a verification checkmark and wordmark.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF9FF"/>
+      <stop offset="1" stop-color="#DCCFFF"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7952E8"/>
+      <stop offset="1" stop-color="#542CC5"/>
+    </linearGradient>
+  </defs>
+  <!-- App mark -->
+  <rect x="34" y="48" width="324" height="324" rx="76" fill="url(#tile)"/>
+  <!-- Receipt outline -->
+  <path d="M128 278 V126 Q128 105 150 105 H244 Q266 105 266 127 V180
+           M128 278 L151 261 L174 278 L197 261 L220 278 L243 261 L266 278"
+        fill="none" stroke="#21134F" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Receipt text lines -->
+  <path d="M158 151 H236 M158 187 H226 M158 223 H211"
+        fill="none" stroke="#6843D5" stroke-width="13" stroke-linecap="round"/>
+  <!-- Verification badge -->
+  <circle cx="267" cy="254" r="48" fill="url(#accent)"/>
+  <path d="M245 254 L261 270 L291 236" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Wordmark -->
+  <text x="420" y="286" fill="#F5F1FF" font-family="'Inter Display','Inter', 'Avenir Next', 'Segoe UI', sans-serif" font-size="178" font-weight="700" letter-spacing="-5">Receiptry</text>
+  <!-- Small brand accent above the i, matching the reference treatment -->
+  <path d="M835 89 C835 69 850 57 870 57 C870 78 857 93 835 89 Z" fill="#7449E5"/>
+</svg>

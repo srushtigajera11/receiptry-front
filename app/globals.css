@@ -79,9 +79,9 @@ body {
   --glass-indigo: #0600ab;
   --glass-navy: #00033d;
   --glass-ink: #05040f;
-  --glass-fill: rgba(255, 255, 255, 0.045);
-  --glass-border: rgba(242, 230, 238, 0.12);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-fill: rgba(255, 255, 255, 0.065);
+  --glass-border: rgba(226, 232, 240, 0.09);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -106,9 +106,7 @@ body:has(.glass) {
   background: var(--glass-ink);
 }
 
-/* Fixed backdrop behind everything (rendered by <GlassBackdrop />): ink base,
-   a periwinkle spotlight from the top, slowly drifting aurora blobs, a faint
-   grid that fades out, and film grain. The glass panels blur this layer. */
+/* Quiet backdrop: a deep neutral base with a faint violet lift. */
 .glass-backdrop {
   position: fixed;
   inset: 0;
@@ -116,9 +114,9 @@ body:has(.glass) {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 45% at 50% -12%, rgba(151, 125, 255, 0.2), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 100% 110%, rgba(0, 3, 61, 0.9), transparent 70%),
-    var(--glass-ink);
+    radial-gradient(ellipse 78% 58% at 50% -24%, rgba(112, 96, 180, 0.13), transparent 72%),
+    radial-gradient(ellipse 62% 52% at 100% 110%, rgba(25, 27, 54, 0.42), transparent 76%),
+    #0b0c12;
 }
 
 /* Fine grid, visible only near the top */
@@ -127,8 +125,8 @@ body:has(.glass) {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(242, 230, 238, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(242, 230, 238, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(242, 230, 238, 0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 230, 238, 0.012) 1px, transparent 1px);
   background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
@@ -139,7 +137,7 @@ body:has(.glass) {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.07;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -154,18 +152,18 @@ body:has(.glass) {
 }
 .glass-blob-periwinkle {
   background: var(--glass-periwinkle);
-  opacity: 0.32;
+  opacity: 0.12;
 }
 .glass-blob-blush {
   background: var(--glass-blush);
-  opacity: 0.14;
+  opacity: 0.055;
   animation-duration: 34s;
   animation-delay: -9s;
   animation-direction: alternate-reverse;
 }
 .glass-blob-blue {
   background: var(--glass-blue);
-  opacity: 0.22;
+  opacity: 0.07;
   animation-duration: 40s;
   animation-delay: -17s;
 }
@@ -188,34 +186,35 @@ body:has(.glass) {
 /* Frosted surfaces: every card-coloured panel (not form fields, which stay
    simply translucent so text stays crisp and blur layers don't stack up) */
 .glass .bg-card:not(input, textarea, select) {
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(112%);
+  backdrop-filter: blur(14px) saturate(112%);
 }
 
-/* Lit top edge, like real glass catching light, plus a deep soft shadow */
+/* Confirmation dialogs need an opaque enough surface and brighter secondary
+   copy so their message stays readable above the page backdrop. */
+.glass dialog {
+  --card: rgba(18, 20, 30, 0.97);
+  --subtle: rgba(255, 255, 255, 0.06);
+  --line: rgba(226, 232, 240, 0.15);
+  --muted: #d1d5df;
+  background-color: var(--card);
+  -webkit-backdrop-filter: blur(16px) saturate(118%);
+  backdrop-filter: blur(16px) saturate(118%);
+}
+
+/* Soft separation keeps cards readable without drawing attention to the effect. */
 .glass .shadow-sm {
   box-shadow:
     var(--glass-edge),
-    0 10px 40px -12px rgba(0, 0, 0, 0.6);
+    0 8px 28px -16px rgba(0, 0, 0, 0.7);
 }
 
-/* Fluted (reeded) glass: soft vertical ribs over a stronger blur — sidebar,
-   header and stat tiles. */
+/* Quiet frosted surfaces for the sidebar, header and summary cards. */
 .glass-fluted {
   border-color: var(--glass-border);
-  background-color: rgba(255, 255, 255, 0.025);
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(242, 230, 238, 0.045) 0,
-      rgba(242, 230, 238, 0.015) 8px,
-      rgba(242, 230, 238, 0) 14px,
-      rgba(0, 0, 0, 0.12) 20px,
-      rgba(242, 230, 238, 0.045) 22px
-    ),
-    linear-gradient(180deg, rgba(255, 204, 242, 0.04), rgba(151, 125, 255, 0.02));
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  background-color: rgba(19, 20, 29, 0.52);
+  -webkit-backdrop-filter: blur(14px) saturate(112%);
+  backdrop-filter: blur(14px) saturate(112%);
 }
 
 /* Gradient page titles: white into blush and a light periwinkle (large bold
@@ -254,23 +253,14 @@ body:has(.glass) {
     box-shadow 300ms ease;
 }
 .glass main .glass-fluted::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.1) 50%, transparent 65%);
-  transform: translateX(-100%);
+  content: none;
 }
 .glass main .glass-fluted:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 204, 242, 0.3);
+  transform: translateY(-1px);
+  border-color: rgba(226, 232, 240, 0.15);
   box-shadow:
     var(--glass-edge),
-    0 16px 40px -12px rgba(151, 125, 255, 0.45);
-}
-.glass main .glass-fluted:hover::after {
-  transform: translateX(100%);
-  transition: transform 900ms var(--glass-ease);
+    0 10px 28px -16px rgba(0, 0, 0, 0.75);
 }
 
 /* Entrance: each block of a page rises in, slightly staggered. `backwards`
@@ -305,11 +295,9 @@ body:has(.glass) {
   animation-delay: 210ms;
 }
 
-/* Active navigation item: soft periwinkle glass with a glowing edge */
+/* Active navigation item: a restrained tint that stays secondary to content. */
 .glass nav [aria-current="page"] {
-  box-shadow:
-    inset 0 0 0 1px rgba(151, 125, 255, 0.35),
-    0 0 24px -6px rgba(151, 125, 255, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(151, 125, 255, 0.2);
 }
 
 /* Visible focus on every control */
@@ -365,8 +353,7 @@ body:has(.glass) {
     backdrop-filter: none;
   }
   .glass-fluted {
-    background-color: #0d0c22;
-    background-image: none;
+    background-color: #11131b;
   }
   .glass-blob,
   .glass-backdrop::after {
