@@ -8,6 +8,7 @@ import { CheckIcon } from "@/app/_components/icons";
 
 type EditableExpense = {
   supplierName: string | null;
+  supplierTaxId: string | null;
   documentNumber: string | null;
   issueDate: string | null;
   currencyCode: string | null;
@@ -27,6 +28,7 @@ type Props = {
 
 type FormValues = {
   supplierName: string;
+  supplierTaxId: string;
   documentNumber: string;
   issueDate: string;
   currencyCode: string;
@@ -37,6 +39,7 @@ type FormValues = {
 
 const textFields = [
   { key: "supplierName", label: "Supplier name", type: "text", maxLength: 255 },
+  { key: "supplierTaxId", label: "GSTIN / tax ID", type: "text", maxLength: 50 },
   { key: "documentNumber", label: "Document number", type: "text", maxLength: 100 },
   { key: "issueDate", label: "Issue date", type: "date", maxLength: undefined },
   { key: "currencyCode", label: "Currency code", type: "text", maxLength: 3 },
@@ -89,6 +92,7 @@ function initialValues(expense: EditableExpense): FormValues {
   const currency = expense.currencyCode ?? "";
   return {
     supplierName: expense.supplierName ?? "",
+    supplierTaxId: expense.supplierTaxId ?? "",
     documentNumber: expense.documentNumber ?? "",
     issueDate: expense.issueDate ? expense.issueDate.slice(0, 10) : "",
     currencyCode: currency,
@@ -217,6 +221,7 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
     try {
       body = {
         supplierName: values.supplierName.trim() || null,
+        supplierTaxId: values.supplierTaxId.replace(/\s+/g, "").toUpperCase() || null,
         documentNumber: values.documentNumber.trim() || null,
         issueDate: values.issueDate || null,
         currencyCode: currency || null,
@@ -290,9 +295,9 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
                 value={values[field.key]}
                 onChange={(event) => updateValue(field.key, event.target.value)}
                 maxLength={field.maxLength}
-                autoCapitalize={field.key === "currencyCode" ? "characters" : undefined}
+                autoCapitalize={field.key === "currencyCode" || field.key === "supplierTaxId" ? "characters" : undefined}
                 aria-invalid={issuesFor(field.key).some((i) => i.severity === "error") || undefined}
-                className={`${inputClass} ${fieldBorder(field.key)} ${field.key === "currencyCode" ? "uppercase" : ""}`}
+                className={`${inputClass} ${fieldBorder(field.key)} ${field.key === "currencyCode" || field.key === "supplierTaxId" ? "uppercase" : ""}`}
               />
               {renderIssueMessages(field.key)}
             </label>

@@ -25,8 +25,16 @@ const EVENT_STYLES: Record<AuditEventType, EventStyle> = {
   exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" },
 };
 
+// How the extractor read the file (audit event "source")
+const EXTRACTION_SOURCES: Record<string, string> = {
+  "pdf-text": "Read from the PDF's text",
+  "pdf-ocr": "Scanned PDF, read with OCR",
+  "image-ocr": "Photo, read with OCR",
+};
+
 const FIELD_LABELS: Record<string, string> = {
   supplierName: "Supplier",
+  supplierTaxId: "GSTIN / tax ID",
   documentNumber: "Document number",
   issueDate: "Issue date",
   currencyCode: "Currency",
@@ -89,6 +97,13 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
     case "extraction_completed":
       return typeof after.durationMs === "number" ? (
         <p className="mt-0.5 text-xs text-muted">
+          {typeof after.source === "string" && EXTRACTION_SOURCES[after.source] ? `${EXTRACTION_SOURCES[after.source]} · ` : ""}
+          {typeof after.fieldsFound === "number" && typeof after.fieldsTotal === "number"
+            ? `${after.fieldsFound} of ${after.fieldsTotal} fields found · `
+            : ""}
+          {typeof after.source === "string" && after.source !== "pdf-text" && typeof after.averageConfidence === "number"
+            ? `OCR ${Math.round(after.averageConfidence * 100)}% sure · `
+            : ""}
           {typeof after.attempt === "number" && after.attempt > 1 ? `Attempt ${after.attempt} · ` : ""}
           took {(after.durationMs / 1000).toFixed(1)} s
         </p>

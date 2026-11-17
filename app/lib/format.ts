@@ -47,6 +47,10 @@ const FAILURE_MESSAGES: Record<string, string> = {
   FILE_NOT_FOUND: "The original file couldn't be found in storage.",
   DOCUMENT_UNREADABLE: "The document couldn't be read. It may be blurry, password-protected or not an invoice.",
   EXTRACTION_TIMEOUT: "Reading the document took too long.",
+  NO_TEXT_FOUND: "No text could be found. Upload a sharper photo or a PDF, or enter the details by hand.",
+  OCR_TIMEOUT: "Reading the image took too long. Try a smaller or sharper photo.",
+  OCR_FAILED: "The text recognition engine failed. Retry in a moment.",
+  UNSUPPORTED_FILE_TYPE: "This file type can't be read. Upload a PDF, JPG or PNG.",
   MOCK_EXTRACTION_FAILURE: "Test failure triggered by the file name (\"force-failure\").",
   EXTRACTION_ERROR: "Something went wrong while reading the document.",
 };
