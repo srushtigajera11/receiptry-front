@@ -376,3 +376,68 @@ body:has(.glass) {
   }
 }
 
+
+/* ===========================================================================
+   Click-to-source highlights on the original document (review screen)
+   =========================================================================== */
+/* Drawn over a white page, so these colours are chosen for contrast on white */
+.source-box {
+  position: absolute;
+  border: 1px dashed rgba(124, 92, 255, 0.55);
+  border-radius: 4px;
+  background: rgba(124, 92, 255, 0.06);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 200ms ease;
+}
+.source-box:hover {
+  border-style: solid;
+  background: rgba(124, 92, 255, 0.14);
+}
+.source-box:focus-visible {
+  outline: 2px solid #ffccf2;
+  outline-offset: 2px;
+}
+.source-box-active {
+  border: 2px solid #7c5cff;
+  background: rgba(124, 92, 255, 0.18);
+  box-shadow:
+    0 0 0 4px rgba(124, 92, 255, 0.18),
+    0 0 24px rgba(124, 92, 255, 0.45);
+  animation: source-pulse 1.2s ease-out 1;
+  z-index: 1;
+}
+.source-box-label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: -2px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: #7c5cff;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #ffffff;
+  text-shadow: none;
+  pointer-events: none;
+}
+@keyframes source-pulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(124, 92, 255, 0.55),
+      0 0 24px rgba(124, 92, 255, 0.45);
+  }
+  100% {
+    box-shadow:
+      0 0 0 12px rgba(124, 92, 255, 0),
+      0 0 24px rgba(124, 92, 255, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .source-box-active {
+    animation: none;
+  }
+}

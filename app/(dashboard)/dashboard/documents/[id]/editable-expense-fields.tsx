@@ -2,9 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { ValidationIssue } from "@/app/lib/documents";
+import type { SupplierMemory, ValidationIssue } from "@/app/lib/documents";
 import ConfirmDialog from "@/app/_components/confirm-dialog";
 import { CheckIcon } from "@/app/_components/icons";
+import { LocateButton, fieldInputId, useHighlight } from "./source-highlight";
 
 type EditableExpense = {
   supplierName: string | null;
@@ -24,6 +25,7 @@ type Props = {
   documentId: string;
   expense: EditableExpense;
   issues: ValidationIssue[];
+  memory?: SupplierMemory | null;
 };
 
 type FormValues = {
@@ -105,9 +107,17 @@ function initialValues(expense: EditableExpense): FormValues {
 const inputClass =
   "w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted";
 
-export default function EditableExpenseFields({ documentId, expense, issues }: Props) {
+const MEMORY_FIELD_LABELS: Record<string, string> = {
+  supplierName: "supplier name",
+  supplierTaxId: "GSTIN",
+  currencyCode: "currency",
+};
+
+export default function EditableExpenseFields({ documentId, expense, issues, memory }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { active, setActive } = useHighlight();
+  const activeRing = (field: string) => (active === field ? "ring-2 ring-[#7c5cff]/60" : "");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [initial, setInitial] = useState<FormValues>(() => initialValues(expense));
@@ -200,6 +210,20 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
     );
   }
 
+  // Field filled from the supplier's approved history: say so, and show what the page said
+  function memoryNote(field: string) {
+    const fill = memory?.filled[field];
+    if (!fill) return null;
+    return (
+      <p className="mt-1 text-xs text-violet-700 dark:text-violet-100">
+        <span className="mb-0.5 block w-fit whitespace-nowrap rounded bg-violet-100 px-1 py-px text-[10px] font-semibold uppercase tracking-wide text-violet-700 dark:bg-violet-400/30 dark:text-violet-50">
+          From history
+        </span>
+        {fill.reason}. {fill.read ? <>The page read “{fill.read}”.</> : <>Not found on the page.</>}
+      </p>
+    );
+  }
+
   function confidenceBadge(field: string) {
     const score = expense.confidenceByField?.[field];
     if (typeof score !== "number" || score <= 0 || score >= 0.8) return null;
@@ -277,6 +301,27 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
           if (canEdit && isDirty && !isPending) saveDraft();
         }}
       >
+        {memory && (
+          <div className="mb-4 flex gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm dark:border-white/20 dark:bg-violet-400/20">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="mt-0.5 size-5 shrink-0 text-violet-600 dark:text-violet-100" aria-hidden="true">
+              <path d="M10 3.5a4.5 4.5 0 0 0-2.6 8.2V14h5.2v-2.3A4.5 4.5 0 0 0 10 3.5Z" strokeLinejoin="round" />
+              <path d="M8 16.5h4" strokeLinecap="round" />
+            </svg>
+            <div className="min-w-0">
+              <p className="font-medium text-violet-900 dark:text-violet-50">
+                Recognised supplier: {memory.supplier}
+              </p>
+              <p className="mt-0.5 text-xs text-violet-800/80 dark:text-violet-50/80">
+                Matched by {memory.matchedBy === "gstin" ? "GSTIN" : "name"} with {memory.invoiceCount} approved{" "}
+                {memory.invoiceCount === 1 ? "invoice" : "invoices"}.{" "}
+                {Object.keys(memory.filled).length > 0
+                  ? `Filled from history: ${Object.keys(memory.filled).map((f) => MEMORY_FIELD_LABELS[f] ?? f).join(", ")}.`
+                  : "Everything read matched its history."}
+              </p>
+            </div>
+          </div>
+        )}
+
         <p className="mb-4 text-sm text-muted">
           {canEdit
             ? "Check the extracted values against the document and correct any mistakes."
@@ -288,18 +333,22 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
             <label key={field.key} className="block">
               <span className="mb-1 flex items-center text-sm font-medium">
                 {field.label}
+                <LocateButton field={field.key} label={field.label} />
                 {confidenceBadge(field.key)}
               </span>
               <input
+                id={fieldInputId(field.key)}
+                onFocus={() => setActive(field.key)}
                 type={field.type}
                 value={values[field.key]}
                 onChange={(event) => updateValue(field.key, event.target.value)}
                 maxLength={field.maxLength}
                 autoCapitalize={field.key === "currencyCode" || field.key === "supplierTaxId" ? "characters" : undefined}
                 aria-invalid={issuesFor(field.key).some((i) => i.severity === "error") || undefined}
-                className={`${inputClass} ${fieldBorder(field.key)} ${field.key === "currencyCode" || field.key === "supplierTaxId" ? "uppercase" : ""}`}
+                className={`${inputClass} ${fieldBorder(field.key)} ${activeRing(field.key)} ${field.key === "currencyCode" || field.key === "supplierTaxId" ? "uppercase" : ""}`}
               />
               {renderIssueMessages(field.key)}
+              {memoryNote(field.key)}
             </label>
           ))}
 
@@ -308,16 +357,19 @@ export default function EditableExpenseFields({ documentId, expense, issues }: P
               <span className="mb-1 flex items-center text-sm font-medium">
                 {label}
                 <span className="ml-1 font-normal text-muted">({values.currencyCode.toUpperCase() || "currency"})</span>
+                <LocateButton field={issueKey} label={label} />
                 {confidenceBadge(issueKey)}
               </span>
               <input
+                id={fieldInputId(issueKey)}
+                onFocus={() => setActive(issueKey)}
                 type="text"
                 inputMode="decimal"
                 value={values[key]}
                 onChange={(event) => updateValue(key, event.target.value)}
                 placeholder="0.00"
                 aria-invalid={issuesFor(issueKey).some((i) => i.severity === "error") || undefined}
-                className={`${inputClass} ${fieldBorder(issueKey)} text-right tabular-nums`}
+                className={`${inputClass} ${fieldBorder(issueKey)} ${activeRing(issueKey)} text-right tabular-nums`}
               />
               {renderIssueMessages(issueKey)}
             </label>

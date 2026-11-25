@@ -145,9 +145,31 @@ export type DocumentDetail = {
     approvedBy: { email: string } | null;
     updatedAt: string;
   } | null;
+  /** Where each extracted value was read on the original (null before extraction). */
+  source: DocumentSource | null;
+  /** Supplier recognised from approved history, and the fields it filled (null if none). */
+  memory: SupplierMemory | null;
   issues: ValidationIssue[];
   duplicates: { id: string; originalFilename: string; status: DocumentStatus; reason: "SAME_FILE" | "SAME_DETAILS" }[];
   events: AuditEvent[];
+};
+
+export type SupplierMemory = {
+  supplier: string;
+  matchedBy: "gstin" | "name";
+  invoiceCount: number;
+  /** Fields filled or corrected from history: what was read on the page, and why. */
+  filled: Record<string, { read: string | null; reason: string }>;
+};
+
+/** A value's location on its page, as fractions of the page size (top-left origin). */
+export type SourceRegion = { page: number; x: number; y: number; w: number; h: number; text: string | null };
+
+export type DocumentSource = {
+  kind: "pdf-text" | "pdf-ocr" | "image-ocr" | null;
+  pages: number;
+  /** Keyed by expense field (supplierName, totalMinor…); only values still as extracted. */
+  regions: Record<string, SourceRegion>;
 };
 
 export type AuditEventType =

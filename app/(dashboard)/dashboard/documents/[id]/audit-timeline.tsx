@@ -25,6 +25,21 @@ const EVENT_STYLES: Record<AuditEventType, EventStyle> = {
   exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" },
 };
 
+// "Recognised Northwind (3 approved invoices), filled 2 fields from history"
+function memoryLine(memory: unknown) {
+  if (!memory || typeof memory !== "object") return null;
+  const m = memory as { supplier?: unknown; invoiceCount?: unknown; filledFields?: unknown };
+  if (typeof m.supplier !== "string") return null;
+  const count = typeof m.invoiceCount === "number" ? m.invoiceCount : 0;
+  const filled = Array.isArray(m.filledFields) ? m.filledFields.length : 0;
+  return (
+    <span className="mt-0.5 block text-violet-700 dark:text-violet-100">
+      Recognised {m.supplier} ({count} approved {count === 1 ? "invoice" : "invoices"})
+      {filled > 0 ? ` · filled ${filled} ${filled === 1 ? "field" : "fields"} from history` : ""}
+    </span>
+  );
+}
+
 // How the extractor read the file (audit event "source")
 const EXTRACTION_SOURCES: Record<string, string> = {
   "pdf-text": "Read from the PDF's text",
@@ -106,6 +121,7 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
             : ""}
           {typeof after.attempt === "number" && after.attempt > 1 ? `Attempt ${after.attempt} · ` : ""}
           took {(after.durationMs / 1000).toFixed(1)} s
+          {memoryLine(after.memory)}
         </p>
       ) : null;
     case "uploaded":

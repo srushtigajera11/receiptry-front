@@ -10,12 +10,13 @@ import ProcessingWatcher from "../../processing-watcher";
 import EditableExpenseFields from "./editable-expense-fields";
 import ArchiveButton from "./archive-button";
 import AuditTimeline from "./audit-timeline";
+import { HighlightProvider, SourcePreview } from "./source-highlight";
 
 export default async function DocumentDetailView({ id }: { id: string }) {
   const detail = await getDocument(id);
   if (!detail) notFound();
 
-  const { document: doc, expense, issues, duplicates, events } = detail;
+  const { document: doc, expense, source, memory, issues, duplicates, events } = detail;
   const fileUrl = `/api/documents/${doc.id}/file`;
   const isImage = doc.contentType.startsWith("image/");
   const inProgress = doc.status === "uploaded" || doc.status === "processing";
@@ -81,13 +82,19 @@ export default async function DocumentDetailView({ id }: { id: string }) {
       {expense?.reviewStatus === "approved" && doc.status === "approved" && <ApprovedBanner expense={expense} />}
       {doc.status === "archived" && <ArchivedBanner />}
 
+      <HighlightProvider regions={source?.regions ?? {}}>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <FilePreview url={fileUrl} isImage={isImage} available={doc.fileAvailable} filename={doc.originalFilename} />
+        {/* With source locations: a page image with click-to-source highlights; otherwise the plain preview */}
+        {doc.fileAvailable && source && Object.keys(source.regions).length > 0 ? (
+          <SourcePreview documentId={doc.id} fileUrl={fileUrl} isImage={isImage} filename={doc.originalFilename} source={source} />
+        ) : (
+          <FilePreview url={fileUrl} isImage={isImage} available={doc.fileAvailable} filename={doc.originalFilename} />
+        )}
 
         <div className="space-y-5">
           {expense && <IssuesCard issues={issues} />}
           {expense ? (
-            <EditableExpenseFields documentId={doc.id} expense={expense} issues={issues} />
+            <EditableExpenseFields documentId={doc.id} expense={expense} issues={issues} memory={memory} />
           ) : (
             <ExtractedFieldsCard expense={expense} issues={issues} status={doc.status} />
           )}
@@ -96,6 +103,7 @@ export default async function DocumentDetailView({ id }: { id: string }) {
           <AuditTimeline events={events} currency={expense?.currencyCode ?? null} />
         </div>
       </div>
+      </HighlightProvider>
     </>
   );
 }
