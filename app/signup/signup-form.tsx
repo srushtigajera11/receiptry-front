@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import PasswordInput from "../_components/password-input";
 
 type Field = "organizationName" | "email" | "password";
 
@@ -123,22 +124,26 @@ function TextField({
   onChange: (field: Field, value: string) => void;
 }) {
   const describedBy = error ? `${field}-error` : hint ? `${field}-hint` : undefined;
+  const inputProps = {
+    name: field,
+    autoComplete,
+    required: true,
+    maxLength,
+    value,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => onChange(field, e.target.value),
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": describedBy,
+    className: INPUT_CLASS,
+  };
 
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
       {label}
-      <input
-        name={field}
-        type={type}
-        autoComplete={autoComplete}
-        required
-        maxLength={maxLength}
-        value={value}
-        onChange={(e) => onChange(field, e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={INPUT_CLASS}
-      />
+      {type === "password" ? (
+        <PasswordInput {...inputProps} />
+      ) : (
+        <input {...inputProps} type={type} />
+      )}
       {error ? (
         <span id={`${field}-error`} role="alert" className="text-xs font-normal text-rose-600 dark:text-rose-200">
           {error}

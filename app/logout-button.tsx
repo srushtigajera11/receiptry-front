@@ -23,9 +23,9 @@ export default function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground disabled:opacity-60"
+      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground disabled:opacity-60"
     >
-      <LogoutIcon className="size-4" />
+      <LogoutIcon className="size-4 shrink-0" aria-hidden="true" />
       {pending ? "Logging out…" : "Log out"}
     </button>
   );

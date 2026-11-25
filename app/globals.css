@@ -441,3 +441,9 @@ body:has(.glass) {
     animation: none;
   }
 }
+
+/* Edge/IE draw their own eye button in password fields; ours replaces it */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

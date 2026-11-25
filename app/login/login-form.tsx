@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import PasswordInput from "../_components/password-input";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -55,8 +56,7 @@ export default function LoginForm() {
 
       <label className="flex flex-col gap-1 text-sm font-medium">
         Password
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
           required
           value={password}

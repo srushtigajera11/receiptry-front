@@ -40,13 +40,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass-fluted sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b px-4 md:px-8">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="md:hidden">
               <Logo />
             </div>
-            <div className="hidden md:block">
-              <h1 className="text-sm font-semibold">Invoice workspace</h1>
-              <p className="text-xs text-muted">Manage and review your documents</p>
+            <div className="hidden min-w-0 md:block">
+              <h1 className="truncate text-sm font-semibold">Invoice workspace</h1>
+              <p className="truncate text-xs text-muted">Manage and review your documents</p>
             </div>
           </div>
 
@@ -66,13 +66,16 @@ async function UserMenu() {
   const initials = user.email.slice(0, 2).toUpperCase();
 
   return (
-    <div className="flex items-center gap-3">
-      <div className="hidden items-center gap-2.5 sm:flex">
-        <span className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+    <div className="flex min-w-0 shrink-0 items-center gap-3">
+      <div className="hidden min-w-0 items-center gap-2.5 sm:flex">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
           {initials}
         </span>
-        <div className="leading-tight">
-          <p className="text-sm font-medium">{user.email}</p>
+        {/* Long emails are cut with "…" (full address on hover) instead of wrapping */}
+        <div className="min-w-0 leading-tight">
+          <p className="max-w-[12rem] truncate text-sm font-medium lg:max-w-[18rem]" title={user.email}>
+            {user.email}
+          </p>
           <p className="text-xs capitalize text-muted">{user.role}</p>
         </div>
       </div>
