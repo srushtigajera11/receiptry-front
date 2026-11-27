@@ -26,6 +26,8 @@ type Props = {
   expense: EditableExpense;
   issues: ValidationIssue[];
   memory?: SupplierMemory | null;
+  /** The error may be the supplier's: the options above (raise / approve with exception) apply */
+  exceptionAvailable?: boolean;
 };
 
 type FormValues = {
@@ -113,7 +115,7 @@ const MEMORY_FIELD_LABELS: Record<string, string> = {
   currencyCode: "currency",
 };
 
-export default function EditableExpenseFields({ documentId, expense, issues, memory }: Props) {
+export default function EditableExpenseFields({ documentId, expense, issues, memory, exceptionAvailable = false }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { active, setActive } = useHighlight();
@@ -147,7 +149,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
   const approveHint = isDirty
     ? "Save or discard your changes before approving."
     : errorCount > 0
-      ? `Fix ${errorCount} ${errorCount === 1 ? "error" : "errors"} before approving.`
+      ? `Fix ${errorCount} ${errorCount === 1 ? "error" : "errors"} before approving${exceptionAvailable ? ", or use the options above if the invoice itself is wrong" : ""}.`
       : null;
 
   async function approve() {
@@ -325,7 +327,9 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
         <p className="mb-4 text-sm text-muted">
           {canEdit
             ? "Check the extracted values against the document and correct any mistakes."
-            : <>This expense can no longer be edited because it is <strong className="text-foreground">{expense.reviewStatus.replace("_", " ")}</strong>.</>}
+            : expense.reviewStatus === "disputed"
+              ? <>Locked while <strong className="text-foreground">waiting on the supplier</strong>: their invoice is kept exactly as received.</>
+              : <>This expense can no longer be edited because it is <strong className="text-foreground">{expense.reviewStatus.replace("_", " ")}</strong>.</>}
         </p>
 
         <fieldset disabled={!canEdit || isPending} className="grid gap-4 sm:grid-cols-2">

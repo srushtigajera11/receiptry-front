@@ -4,19 +4,26 @@ import type { ReactNode } from "react";
 import { getDocument, type DocumentDetail, type ValidationIssue } from "../../../../lib/documents";
 import { failureMessage, formatBytes, formatDate, formatDateTime, formatMoney } from "../../../../lib/format";
 import StatusBadge, { STATUS_META } from "../../../../_components/status-badge";
-import { AlertIcon, ArchiveIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, FileIcon, ImageIcon } from "../../../../_components/icons";
+import { AlertIcon, ArchiveIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, FileIcon, ImageIcon, LinkIcon } from "../../../../_components/icons";
 import ProcessButton from "../../process-button";
 import ProcessingWatcher from "../../processing-watcher";
 import EditableExpenseFields from "./editable-expense-fields";
 import ArchiveButton from "./archive-button";
 import AuditTimeline from "./audit-timeline";
 import { HighlightProvider, SourcePreview } from "./source-highlight";
+import { DeleteButton, DisputeBanner, DisputeHistory, DuplicateActions, ProblemPanel, ReopenButton, RestoreButton } from "./workflow-actions";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export default async function DocumentDetailView({ id }: { id: string }) {
   const detail = await getDocument(id);
   if (!detail) notFound();
 
-  const { document: doc, expense, source, memory, issues, duplicates, events } = detail;
+  const { document: doc, expense, source, memory, issues, duplicates, disputes, correctionFor, actions, disputeDraft, events } = detail;
+  const openDispute = doc.status === "disputed" ? disputes.find((d) => !d.resolution) : undefined;
+  const replacedBy = disputes.find((d) => d.resolution === "revised_invoice")?.correctionDocument ?? null;
+  // Rendered on the server per request, so "now" is the request time
+  const waitingDays = openDispute ? Math.max(0, Math.floor((new Date().getTime() - new Date(openDispute.raisedAt).getTime()) / DAY_MS)) : 0;
   const fileUrl = `/api/documents/${doc.id}/file`;
   const isImage = doc.contentType.startsWith("image/");
   const inProgress = doc.status === "uploaded" || doc.status === "processing";
@@ -52,9 +59,10 @@ export default async function DocumentDetailView({ id }: { id: string }) {
 
         <div className="flex shrink-0 items-start gap-2">
           {doc.status === "failed" && <ProcessButton documentId={doc.id} label="Retry" />}
-          {doc.status !== "archived" && doc.status !== "processing" && (
-            <ArchiveButton documentId={doc.id} filename={doc.originalFilename} />
-          )}
+          {actions.restore && <RestoreButton documentId={doc.id} />}
+          {actions.reopen && <ReopenButton documentId={doc.id} />}
+          {actions.archive && <ArchiveButton documentId={doc.id} filename={doc.originalFilename} />}
+          {actions.delete && <DeleteButton documentId={doc.id} filename={doc.originalFilename} />}
           {doc.status === "uploaded" && <ProcessButton documentId={doc.id} label="Process" />}
           {doc.fileAvailable && (
             <>
@@ -80,7 +88,17 @@ export default async function DocumentDetailView({ id }: { id: string }) {
       {doc.status === "failed" && doc.failureCode && <FailureBanner code={doc.failureCode} attempts={doc.attemptCount} />}
       {(doc.status === "uploaded" || doc.status === "processing") && <ProgressBanner status={doc.status} />}
       {expense?.reviewStatus === "approved" && doc.status === "approved" && <ApprovedBanner expense={expense} />}
-      {doc.status === "archived" && <ArchivedBanner />}
+      {doc.status === "archived" && <ArchivedBanner replacedBy={replacedBy} />}
+      {openDispute && (
+        <DisputeBanner
+          documentId={doc.id}
+          dispute={openDispute}
+          supplierName={expense?.supplierName ?? null}
+          canResolve={actions.resolveDispute}
+          waitingDays={waitingDays}
+        />
+      )}
+      {correctionFor.length > 0 && <CorrectionBanner corrections={correctionFor} />}
 
       <HighlightProvider regions={source?.regions ?? {}}>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -92,13 +110,22 @@ export default async function DocumentDetailView({ id }: { id: string }) {
         )}
 
         <div className="space-y-5">
-          {expense && <IssuesCard issues={issues} />}
+          {/* Checks matter while the invoice is open; on an archived one they're just noise */}
+          {expense && doc.status !== "archived" && <IssuesCard issues={issues} />}
+          <ProblemPanel documentId={doc.id} actions={actions} draft={disputeDraft} />
           {expense ? (
-            <EditableExpenseFields documentId={doc.id} expense={expense} issues={issues} memory={memory} />
+            <EditableExpenseFields
+              documentId={doc.id}
+              expense={expense}
+              issues={issues}
+              memory={memory}
+              exceptionAvailable={actions.approveWithException || actions.suggestDispute}
+            />
           ) : (
             <ExtractedFieldsCard expense={expense} issues={issues} status={doc.status} />
           )}
-          {duplicates.length > 0 && <DuplicatesCard duplicates={duplicates} />}
+          {duplicates.length > 0 && doc.status !== "archived" && <DuplicatesCard documentId={doc.id} duplicates={duplicates} canArchive={actions.archive} />}
+          <DisputeHistory disputes={disputes} />
           <ProcessingCard detail={detail} />
           <AuditTimeline events={events} currency={expense?.currencyCode ?? null} />
         </div>
@@ -137,18 +164,52 @@ function ApprovedBanner({ expense }: { expense: NonNullable<DocumentDetail["expe
           {expense.approvedBy ? <>By {expense.approvedBy.email}</> : "Approved"}
           {expense.approvedAt && <> on {formatDateTime(expense.approvedAt)}</>}. The fields are locked and ready for export.
         </p>
+        {expense.approvalNote && (
+          <p className="mt-2 rounded-lg bg-amber-100/70 px-3 py-2 text-amber-900 dark:bg-amber-400/20 dark:text-amber-50">
+            <span className="font-medium">Approved with an exception:</span> {expense.approvalNote}
+          </p>
+        )}
       </div>
     </div>
   );
 }
 
-function ArchivedBanner() {
+function ArchivedBanner({ replacedBy }: { replacedBy: { id: string; originalFilename: string } | null }) {
   return (
     <div role="status" className="flex items-start gap-3 rounded-2xl border border-line bg-subtle p-4 text-sm">
       <ArchiveIcon className="mt-0.5 size-5 shrink-0 text-muted" />
       <div>
-        <p className="font-medium">Archived</p>
-        <p className="mt-0.5 text-muted">This document is out of the active workflow. Its file and full history are kept below.</p>
+        <p className="font-medium">{replacedBy ? "Replaced by a revised invoice" : "Archived"}</p>
+        {replacedBy ? (
+          <p className="mt-0.5 text-muted">
+            The supplier sent{" "}
+            <Link href={`/dashboard/documents/${replacedBy.id}`} className="font-medium text-accent hover:underline">
+              {replacedBy.originalFilename}
+            </Link>{" "}
+            to replace this invoice, so this one is closed and never exported.
+          </p>
+        ) : (
+          <p className="mt-0.5 text-muted">This document is out of the active workflow. Its file and full history are kept below.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CorrectionBanner({ corrections }: { corrections: DocumentDetail["correctionFor"] }) {
+  return (
+    <div role="status" className="flex items-start gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm dark:border-white/25 dark:bg-violet-400/20">
+      <LinkIcon className="mt-0.5 size-5 shrink-0 text-violet-600 dark:text-violet-50" />
+      <div className="space-y-0.5">
+        {corrections.map((c) => (
+          <p key={c.id} className="text-violet-900 dark:text-violet-50">
+            The supplier&apos;s {c.resolution === "credit_note" ? "credit note" : "revised invoice"} for{" "}
+            <Link href={`/dashboard/documents/${c.id}`} className="font-medium underline-offset-2 hover:underline">
+              {c.originalFilename}
+            </Link>
+            , which was raised with them. Review and approve it as usual.
+          </p>
+        ))}
       </div>
     </div>
   );
@@ -324,7 +385,15 @@ function ExtractedFieldsCard({
   );
 }
 
-function DuplicatesCard({ duplicates }: { duplicates: DocumentDetail["duplicates"] }) {
+function DuplicatesCard({
+  documentId,
+  duplicates,
+  canArchive,
+}: {
+  documentId: string;
+  duplicates: DocumentDetail["duplicates"];
+  canArchive: boolean;
+}) {
   return (
     <Card title="Possible duplicates">
       <ul className="space-y-2">
@@ -339,6 +408,7 @@ function DuplicatesCard({ duplicates }: { duplicates: DocumentDetail["duplicates
           </li>
         ))}
       </ul>
+      <DuplicateActions documentId={documentId} duplicates={duplicates} canArchive={canArchive} />
     </Card>
   );
 }

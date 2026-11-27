@@ -8,6 +8,7 @@ export const DOCUMENT_STATUSES = [
   "processing",
   "needs_review",
   "approved",
+  "disputed",
   "failed",
   "archived",
 ] as const;
@@ -21,6 +22,8 @@ export type DocumentListItem = {
   status: DocumentStatus;
   failureCode: string | null;
   createdAt: string;
+  /** When the open dispute was raised (status "disputed"), else null. */
+  disputedSince: string | null;
   expense: {
     supplierName: string | null;
     issueDate: string | null;
@@ -140,9 +143,11 @@ export type DocumentDetail = {
     taxMinor: number | null;
     totalMinor: number | null;
     confidenceByField: Record<string, number> | null;
-    reviewStatus: "needs_review" | "approved" | "archived";
+    reviewStatus: "needs_review" | "approved" | "archived" | "disputed";
     approvedAt: string | null;
     approvedBy: { email: string } | null;
+    /** Why it was approved despite an error ("approve with exception"). */
+    approvalNote: string | null;
     updatedAt: string;
   } | null;
   /** Where each extracted value was read on the original (null before extraction). */
@@ -151,7 +156,46 @@ export type DocumentDetail = {
   memory: SupplierMemory | null;
   issues: ValidationIssue[];
   duplicates: { id: string; originalFilename: string; status: DocumentStatus; reason: "SAME_FILE" | "SAME_DETAILS" }[];
+  /** Problems raised with the supplier about this invoice, newest first. */
+  disputes: Dispute[];
+  /** Disputed invoices this document resolved as the supplier's correction. */
+  correctionFor: { id: string; originalFilename: string; status: DocumentStatus; resolution: DisputeResolution | null }[];
+  /** What the signed-in user may do now (decided by the API). */
+  actions: DocumentActions;
+  /** A ready-made message to the supplier (only while the invoice is in review). */
+  disputeDraft: { subject: string; message: string; supplierEmail: string | null } | null;
   events: AuditEvent[];
+};
+
+export type DisputeResolution = "revised_invoice" | "credit_note" | "accepted" | "withdrawn";
+
+export type Dispute = {
+  id: string;
+  subject: string;
+  message: string;
+  supplierEmail: string | null;
+  raisedAt: string;
+  raisedBy: { email: string };
+  resolution: DisputeResolution | null;
+  resolutionNote: string | null;
+  resolvedAt: string | null;
+  resolvedBy: { email: string } | null;
+  correctionDocument: { id: string; originalFilename: string; status: DocumentStatus } | null;
+};
+
+export type DocumentActions = {
+  approve: boolean;
+  approveWithException: boolean;
+  raiseDispute: boolean;
+  /** The checks found a problem in the supplier's invoice itself. */
+  suggestDispute: boolean;
+  resolveDispute: boolean;
+  archive: boolean;
+  restore: boolean;
+  reopen: boolean;
+  reopenBlockedReason: string | null;
+  delete: boolean;
+  deleteBlockedReason: string | null;
 };
 
 export type SupplierMemory = {
@@ -180,7 +224,12 @@ export type AuditEventType =
   | "approved"
   | "archived"
   | "retry_requested"
-  | "exported";
+  | "exported"
+  | "dispute_raised"
+  | "dispute_resolved"
+  | "duplicate_dismissed"
+  | "restored"
+  | "reopened";
 
 export type AuditEvent = {
   id: string;

@@ -147,7 +147,12 @@ function StatCards({ counts }: { counts: DocumentListResponse["statusCounts"] })
 
   const cards = [
     { label: "Total documents", value: total, hint: `${counts.archived} archived`, accent: "bg-accent" },
-    { label: "Needs review", value: counts.needs_review, hint: "Waiting for a reviewer", accent: "bg-amber-500" },
+    {
+      label: "Needs review",
+      value: counts.needs_review,
+      hint: counts.disputed > 0 ? `+${counts.disputed} with suppliers` : "Waiting for a reviewer",
+      accent: "bg-amber-500",
+    },
     { label: "Approved", value: counts.approved, hint: "Ready to export", accent: "bg-emerald-500" },
     {
       label: "In progress / failed",
@@ -284,6 +289,8 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
             <p className="text-xs text-muted">
               {doc.failureCode ? (
                 <span className="text-rose-600 dark:text-rose-50">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
+              ) : doc.disputedSince ? (
+                <span className="text-orange-700 dark:text-orange-50">Raised with supplier {formatDate(doc.disputedSince)}</span>
               ) : isImage ? (
                 "Image"
               ) : (

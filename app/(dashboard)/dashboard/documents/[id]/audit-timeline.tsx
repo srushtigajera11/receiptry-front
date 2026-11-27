@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import type { AuditEvent, AuditEventType } from "../../../../lib/documents";
 import { failureMessage, formatDate, formatDateTime, formatMoney } from "../../../../lib/format";
@@ -6,9 +7,12 @@ import {
   ArchiveIcon,
   CheckIcon,
   DownloadIcon,
+  LinkIcon,
+  MailIcon,
   PencilIcon,
   RefreshIcon,
   SparkIcon,
+  UndoIcon,
   UploadIcon,
 } from "../../../../_components/icons";
 
@@ -23,7 +27,41 @@ const EVENT_STYLES: Record<AuditEventType, EventStyle> = {
   approved: { label: "Approved", Icon: CheckIcon, dot: "bg-emerald-50 text-emerald-600 dark:bg-emerald-400/25 dark:text-emerald-50" },
   archived: { label: "Archived", Icon: ArchiveIcon, dot: "bg-zinc-100 text-zinc-600 dark:bg-zinc-400/25 dark:text-zinc-50" },
   exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" },
+  dispute_raised: { label: "Raised with supplier", Icon: MailIcon, dot: "bg-orange-50 text-orange-600 dark:bg-orange-400/25 dark:text-orange-50" },
+  dispute_resolved: { label: "Supplier query closed", Icon: LinkIcon, dot: "bg-orange-50 text-orange-600 dark:bg-orange-400/25 dark:text-orange-50" },
+  duplicate_dismissed: { label: "Marked not a duplicate", Icon: CheckIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-400/25 dark:text-slate-50" },
+  restored: { label: "Restored", Icon: UndoIcon, dot: "bg-sky-50 text-sky-600 dark:bg-sky-400/25 dark:text-sky-50" },
+  reopened: { label: "Reopened for editing", Icon: UndoIcon, dot: "bg-amber-50 text-amber-700 dark:bg-amber-400/25 dark:text-amber-50" },
 };
+
+const RESOLUTION_LABELS: Record<string, string> = {
+  revised_invoice: "Replaced by the supplier's revised invoice",
+  credit_note: "Adjusted by the supplier's credit note",
+  accepted: "Accepted as printed",
+  withdrawn: "Withdrawn",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  uploaded: "Uploaded",
+  needs_review: "Needs review",
+  approved: "Approved",
+  failed: "Failed",
+};
+
+const text = (value: unknown) => (typeof value === "string" ? value : null);
+
+function DocLink({ id, name }: { id: unknown; name: unknown }) {
+  if (typeof id !== "string") return <>{text(name) ?? "another document"}</>;
+  return (
+    <Link href={`/dashboard/documents/${id}`} className="font-medium text-accent hover:underline">
+      {text(name) ?? "another document"}
+    </Link>
+  );
+}
+
+function Quote({ value }: { value: unknown }) {
+  return typeof value === "string" && value ? <span className="mt-0.5 block italic">“{value}”</span> : null;
+}
 
 // "Recognised Northwind (3 approved invoices), filled 2 fields from history"
 function memoryLine(memory: unknown) {
@@ -124,6 +162,66 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
           {memoryLine(after.memory)}
         </p>
       ) : null;
+    case "approved":
+      return text(after.exceptionNote) ? (
+        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-50">
+          With an exception
+          <Quote value={after.exceptionNote} />
+        </p>
+      ) : null;
+    case "archived":
+      return after.reason === "duplicate" ? (
+        <p className="mt-0.5 text-xs text-muted">
+          As a duplicate of <DocLink id={after.duplicateOfDocumentId} name={after.duplicateOfFilename} />
+        </p>
+      ) : null;
+    case "dispute_raised":
+      return (
+        <p className="mt-0.5 text-xs text-muted">
+          {text(after.subject)}
+          {text(after.supplierEmail) && <> · to {text(after.supplierEmail)}</>}
+        </p>
+      );
+    case "dispute_resolved":
+      if (after.role === "correction") {
+        return (
+          <p className="mt-0.5 text-xs text-muted">
+            Linked as the supplier&apos;s {after.resolution === "credit_note" ? "credit note" : "revised invoice"} for{" "}
+            <DocLink id={after.originalDocumentId} name={after.originalFilename} />
+          </p>
+        );
+      }
+      return (
+        <p className="mt-0.5 text-xs text-muted">
+          {RESOLUTION_LABELS[text(after.resolution) ?? ""] ?? "Closed"}
+          {typeof after.correctionDocumentId === "string" && (
+            <>
+              : <DocLink id={after.correctionDocumentId} name={after.correctionFilename} />
+            </>
+          )}
+          <Quote value={after.note} />
+        </p>
+      );
+    case "duplicate_dismissed":
+      return Array.isArray(after.documents) ? (
+        <p className="mt-0.5 text-xs text-muted">
+          {(after.documents as { id?: unknown; filename?: unknown }[]).map((d, i) => (
+            <span key={String(d.id ?? i)}>
+              {i > 0 && ", "}
+              <DocLink id={d.id} name={d.filename} />
+            </span>
+          ))}
+        </p>
+      ) : null;
+    case "restored":
+      return <p className="mt-0.5 text-xs text-muted">Back to {STATUS_LABELS[text(after.documentStatus) ?? ""] ?? "its earlier status"}</p>;
+    case "reopened":
+      return (
+        <p className="mt-0.5 text-xs text-muted">
+          The earlier approval is kept above
+          <Quote value={after.reason} />
+        </p>
+      );
     case "uploaded":
       return typeof after.duplicateOfDocumentId === "string" ? (
         <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-50">Same file as an earlier upload</p>

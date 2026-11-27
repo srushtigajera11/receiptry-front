@@ -22,6 +22,11 @@ export const STATUS_META: Record<DocumentStatus, { label: string; badge: string;
     badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-300/25 dark:text-white dark:ring-white/30",
     dot: "bg-emerald-500 dark:bg-emerald-300",
   },
+  disputed: {
+    label: "Waiting on supplier",
+    badge: "bg-orange-50 text-orange-800 ring-orange-600/20 dark:bg-orange-300/25 dark:text-white dark:ring-white/30",
+    dot: "bg-orange-500 dark:bg-orange-300",
+  },
   failed: {
     label: "Failed",
     badge: "bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-300/25 dark:text-white dark:ring-white/30",
