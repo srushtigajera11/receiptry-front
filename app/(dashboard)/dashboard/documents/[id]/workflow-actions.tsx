@@ -43,8 +43,52 @@ function useApi() {
   };
 }
 
-function mailtoLink(email: string | null, subject: string, message: string) {
-  return `mailto:${email ? encodeURIComponent(email) : ""}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+// Ways to send the message from the reviewer's own account. These are plain
+// links the user clicks: a mail app can only be opened from a click (not after
+// waiting on the server), and most people use webmail, where mailto: opens
+// nothing. Gmail and Outlook open a ready-filled compose window in a new tab.
+type Email = { to: string | null; subject: string; message: string };
+
+const encode = encodeURIComponent;
+
+function mailtoLink({ to, subject, message }: Email) {
+  return `mailto:${to ? encode(to) : ""}?subject=${encode(subject)}&body=${encode(message)}`;
+}
+
+function gmailLink({ to, subject, message }: Email) {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encode(to ?? "")}&su=${encode(subject)}&body=${encode(message)}`;
+}
+
+function outlookLink({ to, subject, message }: Email) {
+  return `https://outlook.office.com/mail/deeplink/compose?to=${encode(to ?? "")}&subject=${encode(subject)}&body=${encode(message)}`;
+}
+
+/** Gmail · Outlook · email app · copy, for sending (or re-sending) a supplier query. */
+function SendOptions({ email }: { email: Email }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${buttonBase} border border-line bg-card text-foreground hover:bg-subtle`;
+  return (
+    <div className="flex flex-wrap gap-2">
+      <a href={gmailLink(email)} target="_blank" rel="noopener noreferrer" className={link}>
+        <MailIcon className="size-4" /> Gmail
+      </a>
+      <a href={outlookLink(email)} target="_blank" rel="noopener noreferrer" className={link}>
+        <MailIcon className="size-4" /> Outlook
+      </a>
+      <a href={mailtoLink(email)} className={link} title="Your computer's default email app">
+        <MailIcon className="size-4" /> Email app
+      </a>
+      <button
+        type="button"
+        className={link}
+        onClick={async () =>
+          setCopied(await copyText(`${email.to ? `To: ${email.to}\n` : ""}Subject: ${email.subject}\n\n${email.message}`))
+        }
+      >
+        <CopyIcon className="size-4" /> {copied ? "Copied" : "Copy (for WhatsApp)"}
+      </button>
+    </div>
+  );
 }
 
 async function copyText(text: string) {
@@ -52,7 +96,18 @@ async function copyText(text: string) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    return false;
+    // Clipboard API refused (unfocused page, older browser, plain http on a
+    // LAN address): fall back to a hidden textarea and the copy command
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    return copied;
   }
 }
 
@@ -186,7 +241,6 @@ function DisputeDialog({
   const [message, setMessage] = useState(draft.message);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   async function raise() {
     setPending(true);
@@ -197,8 +251,7 @@ function DisputeDialog({
     setPending(false);
     if (!result.ok) return setError(result.message);
     onClose();
-    // Open the reviewer's mail app with the message ready to send
-    window.location.href = mailtoLink(email.trim() || null, subject, message);
+    // The page re-renders with the "Waiting on supplier" banner, which has the send buttons
     router.refresh();
   }
 
@@ -207,7 +260,7 @@ function DisputeDialog({
       open={open}
       wide
       title="Raise with the supplier"
-      confirmLabel="Raise and open email"
+      confirmLabel="Raise with supplier"
       pending={pending}
       confirmDisabled={!subject.trim() || !message.trim()}
       onConfirm={raise}
@@ -215,8 +268,8 @@ function DisputeDialog({
     >
       <div className="space-y-3">
         <p>
-          The invoice moves to <strong className="text-foreground">Waiting on supplier</strong> and your email app opens with this message. It&apos;s
-          sent from your own address; the message is saved in the invoice&apos;s history.
+          The invoice moves to <strong className="text-foreground">Waiting on supplier</strong> and this message is saved in its history. Next you
+          send it from your own account: Gmail, Outlook, your email app, or copy it into WhatsApp.
         </p>
         <Field label="Supplier email" hint={draft.supplierEmail ? "Remembered from an earlier query to this supplier." : "Optional: remembered for next time."}>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="accounts@supplier.com" className={fieldClass} maxLength={320} />
@@ -227,13 +280,6 @@ function DisputeDialog({
         <Field label="Message">
           <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={11} className={`${fieldClass} font-mono text-[13px] leading-relaxed`} maxLength={5000} />
         </Field>
-        <button
-          type="button"
-          onClick={async () => setCopied(await copyText(`${subject}\n\n${message}`))}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
-        >
-          <CopyIcon className="size-3.5" /> {copied ? "Copied" : "Copy message (for WhatsApp or another mail app)"}
-        </button>
         <ErrorText message={error} />
       </div>
     </ConfirmDialog>
@@ -304,7 +350,7 @@ export function DisputeBanner({
   waitingDays: number;
 }) {
   const [resolving, setResolving] = useState<DisputeResolution | null>(null);
-  const [copied, setCopied] = useState(false);
+  const email: Email = { to: dispute.supplierEmail, subject: dispute.subject, message: dispute.message };
 
   return (
     <section role="status" className="rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm dark:border-white/30 dark:bg-orange-400/20">
@@ -318,22 +364,16 @@ export function DisputeBanner({
             Raised by {dispute.raisedBy.email} on {formatDateTime(dispute.raisedAt)}
             {dispute.supplierEmail && <> to {dispute.supplierEmail}</>}. Fields are locked until the supplier answers.
           </p>
-          <details className="mt-2">
-            <summary className="cursor-pointer text-xs font-medium text-orange-800 dark:text-orange-50">Message sent: {dispute.subject}</summary>
-            <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-card/70 p-3 font-sans text-[13px] text-foreground">{dispute.message}</pre>
-            <div className="mt-2 flex flex-wrap gap-3 text-xs font-medium">
-              <a href={mailtoLink(dispute.supplierEmail, dispute.subject, dispute.message)} className="inline-flex items-center gap-1 text-accent hover:underline">
-                <MailIcon className="size-3.5" /> Open in email again
-              </a>
-              <button
-                type="button"
-                onClick={async () => setCopied(await copyText(`${dispute.subject}\n\n${dispute.message}`))}
-                className="inline-flex items-center gap-1 text-accent hover:underline"
-              >
-                <CopyIcon className="size-3.5" /> {copied ? "Copied" : "Copy"}
-              </button>
-            </div>
-          </details>
+          <div className="mt-3">
+            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-orange-800/80 dark:text-orange-50/80">
+              Send the message{dispute.supplierEmail ? ` to ${dispute.supplierEmail}` : ""}
+            </p>
+            <SendOptions email={email} />
+            <details className="mt-2">
+              <summary className="cursor-pointer text-xs font-medium text-orange-800 dark:text-orange-50">Message: {dispute.subject}</summary>
+              <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-card/70 p-3 font-sans text-[13px] text-foreground">{dispute.message}</pre>
+            </details>
+          </div>
 
           {canResolve && (
             <div className="mt-3 border-t border-orange-200/80 pt-3 dark:border-white/20">
