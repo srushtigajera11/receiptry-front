@@ -19,19 +19,19 @@ import {
 type EventStyle = { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; dot: string };
 
 const EVENT_STYLES: Record<AuditEventType, EventStyle> = {
-  uploaded: { label: "Uploaded", Icon: UploadIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-400/25 dark:text-slate-50" },
-  extraction_completed: { label: "Fields extracted", Icon: SparkIcon, dot: "bg-sky-50 text-sky-600 dark:bg-sky-400/25 dark:text-sky-50" },
-  extraction_failed: { label: "Extraction failed", Icon: AlertIcon, dot: "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50" },
-  retry_requested: { label: "Retry requested", Icon: RefreshIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-400/25 dark:text-slate-50" },
-  field_edited: { label: "Fields edited", Icon: PencilIcon, dot: "bg-amber-50 text-amber-700 dark:bg-amber-400/25 dark:text-amber-50" },
-  approved: { label: "Approved", Icon: CheckIcon, dot: "bg-emerald-50 text-emerald-600 dark:bg-emerald-400/25 dark:text-emerald-50" },
-  archived: { label: "Archived", Icon: ArchiveIcon, dot: "bg-zinc-100 text-zinc-600 dark:bg-zinc-400/25 dark:text-zinc-50" },
-  exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" },
-  dispute_raised: { label: "Raised with supplier", Icon: MailIcon, dot: "bg-orange-50 text-orange-600 dark:bg-orange-400/25 dark:text-orange-50" },
-  dispute_resolved: { label: "Supplier query closed", Icon: LinkIcon, dot: "bg-orange-50 text-orange-600 dark:bg-orange-400/25 dark:text-orange-50" },
-  duplicate_dismissed: { label: "Marked not a duplicate", Icon: CheckIcon, dot: "bg-slate-100 text-slate-600 dark:bg-slate-400/25 dark:text-slate-50" },
-  restored: { label: "Restored", Icon: UndoIcon, dot: "bg-sky-50 text-sky-600 dark:bg-sky-400/25 dark:text-sky-50" },
-  reopened: { label: "Reopened for editing", Icon: UndoIcon, dot: "bg-amber-50 text-amber-700 dark:bg-amber-400/25 dark:text-amber-50" },
+  uploaded: { label: "Uploaded", Icon: UploadIcon, dot: "bg-stone-100 text-stone-600" },
+  extraction_completed: { label: "Fields extracted", Icon: SparkIcon, dot: "bg-sky-50 text-sky-600" },
+  extraction_failed: { label: "Extraction failed", Icon: AlertIcon, dot: "bg-red-50 text-red-600" },
+  retry_requested: { label: "Retry requested", Icon: RefreshIcon, dot: "bg-stone-100 text-stone-600" },
+  field_edited: { label: "Fields edited", Icon: PencilIcon, dot: "bg-amber-50 text-amber-700" },
+  approved: { label: "Approved", Icon: CheckIcon, dot: "bg-teal-50 text-teal-600" },
+  archived: { label: "Archived", Icon: ArchiveIcon, dot: "bg-zinc-100 text-zinc-600" },
+  exported: { label: "Exported", Icon: DownloadIcon, dot: "bg-stone-100 text-stone-600" },
+  dispute_raised: { label: "Raised with supplier", Icon: MailIcon, dot: "bg-blue-50 text-blue-600" },
+  dispute_resolved: { label: "Supplier query closed", Icon: LinkIcon, dot: "bg-blue-50 text-blue-600" },
+  duplicate_dismissed: { label: "Marked not a duplicate", Icon: CheckIcon, dot: "bg-stone-100 text-stone-600" },
+  restored: { label: "Restored", Icon: UndoIcon, dot: "bg-sky-50 text-sky-600" },
+  reopened: { label: "Reopened for editing", Icon: UndoIcon, dot: "bg-amber-50 text-amber-700" },
 };
 
 const RESOLUTION_LABELS: Record<string, string> = {
@@ -71,7 +71,7 @@ function memoryLine(memory: unknown) {
   const count = typeof m.invoiceCount === "number" ? m.invoiceCount : 0;
   const filled = Array.isArray(m.filledFields) ? m.filledFields.length : 0;
   return (
-    <span className="mt-0.5 block text-violet-700 dark:text-violet-100">
+    <span className="mt-0.5 block text-teal-700">
       Recognised {m.supplier} ({count} approved {count === 1 ? "invoice" : "invoices"})
       {filled > 0 ? ` · filled ${filled} ${filled === 1 ? "field" : "fields"} from history` : ""}
     </span>
@@ -113,7 +113,7 @@ function EditDiff({ event, currency }: { event: AuditEvent; currency: string | n
   const currencyBefore = typeof before.currencyCode === "string" ? before.currencyCode : currency;
 
   return (
-    <dl className="mt-1.5 space-y-1 rounded-lg bg-subtle/60 px-3 py-2 text-xs">
+    <dl className="mt-1.5 space-y-1 rounded-xl bg-subtle/60 px-3 py-2 text-xs">
       {fields.map((field) => {
         const oldValue = formatFieldValue(field, before[field], currencyBefore);
         const newValue = formatFieldValue(field, after[field], currencyAfter);
@@ -121,11 +121,11 @@ function EditDiff({ event, currency }: { event: AuditEvent; currency: string | n
           <div key={field} className="flex flex-wrap items-baseline gap-x-2">
             <dt className="w-28 shrink-0 text-muted">{FIELD_LABELS[field] ?? field}</dt>
             <dd className="min-w-0">
-              <span className="text-rose-600 line-through decoration-rose-400/60 dark:text-rose-50">
+              <span className="text-red-600 line-through decoration-red-400/60">
                 {oldValue ?? <em className="not-italic text-muted">empty</em>}
               </span>
               <span className="mx-1.5 text-muted" aria-label="changed to">→</span>
-              <span className="font-medium text-emerald-700 dark:text-emerald-50">
+              <span className="font-medium text-teal-700">
                 {newValue ?? <em className="not-italic text-muted">empty</em>}
               </span>
             </dd>
@@ -164,7 +164,7 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
       ) : null;
     case "approved":
       return text(after.exceptionNote) ? (
-        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-50">
+        <p className="mt-0.5 text-xs text-amber-700">
           With an exception
           <Quote value={after.exceptionNote} />
         </p>
@@ -224,7 +224,7 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
       );
     case "uploaded":
       return typeof after.duplicateOfDocumentId === "string" ? (
-        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-50">Same file as an earlier upload</p>
+        <p className="mt-0.5 text-xs text-amber-700">Same file as an earlier upload</p>
       ) : null;
     default:
       return null;
@@ -235,9 +235,9 @@ function EventDetails({ event, currency }: { event: AuditEvent; currency: string
 // extraction, edits, approval and retry events).
 export default function AuditTimeline({ events, currency }: { events: AuditEvent[]; currency: string | null }) {
   return (
-    <section className="rounded-2xl border border-line bg-card shadow-sm">
+    <section className="rounded-xl border border-line bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Activity</h3>
+        <h3 className="text-sm font-semibold text-foreground">Activity</h3>
         <span className="text-xs text-muted">
           {events.length} {events.length === 1 ? "event" : "events"}
         </span>

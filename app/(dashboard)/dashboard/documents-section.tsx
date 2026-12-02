@@ -17,7 +17,7 @@ import StatusBadge, { STATUS_META } from "../../_components/status-badge";
 import ProcessButton from "./process-button";
 import ProcessingWatcher from "./processing-watcher";
 import FilterBar from "./filter-bar";
-import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileIcon, ImageIcon, InboxIcon } from "../../_components/icons";
+import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileIcon, ImageIcon } from "../../_components/icons";
 
 const PAGE_SIZE = 10;
 
@@ -47,9 +47,9 @@ export default async function DocumentsSection({ searchParams }: { searchParams:
     if (!(error instanceof InvalidFiltersError)) throw error;
     // e.g. a hand-edited URL with dateFrom=2026-13-40 — keep the page usable
     return (
-      <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-line bg-card">
         <FilterBar filters={filters} status={status} />
-        <div role="alert" className="flex items-center gap-3 px-4 py-6 text-sm text-rose-700 dark:text-rose-50">
+        <div role="alert" className="flex items-center gap-3 px-4 py-6 text-sm text-red-700">
           <AlertIcon className="size-5 shrink-0" />
           {error.message}
         </div>
@@ -61,7 +61,7 @@ export default async function DocumentsSection({ searchParams }: { searchParams:
     <>
       <StatCards counts={result.statusCounts} />
 
-      <section className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+      <section className="overflow-hidden rounded-xl border border-line bg-card">
         <FilterBar filters={filters} status={status} />
         <ResultsBar total={result.pagination.total} approvedCount={result.statusCounts.approved} filters={filters} />
         <StatusTabs active={status} counts={result.statusCounts} filters={filters} />
@@ -127,7 +127,7 @@ function ResultsBar({ total, approvedCount, filters }: { total: number; approved
         ) : (
           <span
             aria-disabled="true"
-            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-muted/60"
+            className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-sm font-medium text-muted/60"
           >
             <DownloadIcon className="size-4" /> Export CSV
           </span>
@@ -145,32 +145,40 @@ function StatCards({ counts }: { counts: DocumentListResponse["statusCounts"] })
   const total = DOCUMENT_STATUSES.reduce((sum, s) => sum + counts[s], 0);
   const inProgress = counts.uploaded + counts.processing;
 
-  const cards = [
-    { label: "Total documents", value: total, hint: `${counts.archived} archived`, accent: "bg-accent" },
+  // Each figure links to the matching tab
+  const cells: { label: string; value: number; hint: string; href: string; tone?: string }[] = [
+    { label: "All documents", value: total, hint: `${counts.archived} archived`, href: dashboardHref(undefined) },
     {
       label: "Needs review",
       value: counts.needs_review,
-      hint: counts.disputed > 0 ? `+${counts.disputed} with suppliers` : "Waiting for a reviewer",
-      accent: "bg-amber-500",
+      hint: counts.disputed > 0 ? `${counts.disputed} waiting on suppliers` : "Waiting for a reviewer",
+      href: dashboardHref("needs_review"),
+      tone: counts.needs_review > 0 ? "text-amber-700" : undefined,
     },
-    { label: "Approved", value: counts.approved, hint: "Ready to export", accent: "bg-emerald-500" },
+    { label: "Approved", value: counts.approved, hint: "Ready to export", href: dashboardHref("approved"), tone: "text-teal-700" },
     {
       label: "In progress / failed",
       value: inProgress + counts.failed,
       hint: `${inProgress} in progress · ${counts.failed} failed`,
-      accent: "bg-rose-500",
+      href: dashboardHref(counts.failed > 0 ? "failed" : "processing"),
+      tone: counts.failed > 0 ? "text-red-700" : undefined,
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-      {cards.map((card) => (
-        <div key={card.label} className="glass-fluted relative overflow-hidden rounded-2xl border p-4 shadow-sm">
-          <span className={`absolute inset-y-0 left-0 w-1 ${card.accent}`} aria-hidden="true" />
-          <p className="text-xs font-medium text-muted">{card.label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{card.value}</p>
-          <p className="mt-1 truncate text-xs text-muted">{card.hint}</p>
-        </div>
+    <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-card lg:grid-cols-4">
+      {cells.map((cell, index) => (
+        <Link
+          key={cell.label}
+          href={cell.href}
+          className={`group px-4 py-3.5 transition-colors hover:bg-subtle ${index % 2 === 1 ? "border-l border-line" : ""} ${
+            index >= 2 ? "border-t border-line lg:border-t-0" : ""
+          } ${index === 2 ? "lg:border-l" : ""}`}
+        >
+          <p className="text-xs font-medium text-muted group-hover:text-foreground">{cell.label}</p>
+          <p className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight ${cell.tone ?? ""}`}>{cell.value}</p>
+          <p className="mt-0.5 truncate text-xs text-muted">{cell.hint}</p>
+        </Link>
       ))}
     </div>
   );
@@ -198,7 +206,7 @@ function StatusTabs({
   return (
     <nav
       aria-label="Filter by status"
-      className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-3 [scrollbar-width:none]"
+      className="flex gap-1 overflow-x-auto border-b border-line px-2 pt-1 [scrollbar-width:none]"
     >
       {tabs.map((tab) => {
         const isActive = tab.status === active;
@@ -207,20 +215,14 @@ function StatusTabs({
             key={tab.label}
             href={dashboardHref(tab.status, 1, filters)}
             aria-current={isActive ? "page" : undefined}
-            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 pb-2.5 pt-1 text-sm font-medium transition-colors ${
+            className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2.5 text-sm font-medium transition-colors ${
               isActive
                 ? "border-accent text-foreground"
                 : "border-transparent text-muted hover:border-line hover:text-foreground"
             }`}
           >
             {tab.label}
-            <span
-              className={`rounded-full px-1.5 py-0.5 text-[11px] tabular-nums leading-none ${
-                isActive ? "bg-accent text-accent-foreground" : "bg-subtle text-muted"
-              }`}
-            >
-              {tab.count}
-            </span>
+            <span className={`text-xs tabular-nums ${isActive ? "text-accent" : "text-muted"}`}>{tab.count}</span>
           </Link>
         );
       })}
@@ -237,7 +239,7 @@ function DocumentTable({ documents }: { documents: DocumentListItem[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[840px] text-left text-sm">
         <thead>
-          <tr className="border-b border-line bg-subtle/60 text-xs font-medium text-muted">
+          <tr className="border-b border-line bg-subtle text-xs font-medium text-muted">
             <th scope="col" className="px-4 py-2.5 font-medium">Document</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
             <th scope="col" className="px-4 py-2.5 font-medium">Supplier</th>
@@ -268,29 +270,23 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
   const issueDate = formatDate(doc.expense?.issueDate);
 
   return (
-    <tr className="transition-colors hover:bg-subtle/60">
+    <tr className="transition-colors hover:bg-stone-50">
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <span
-            className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
-              isImage ? "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50" : "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50"
-            }`}
-          >
-            <TypeIcon className="size-[18px]" />
-          </span>
+          <TypeIcon className="size-[18px] shrink-0 text-stone-400" aria-hidden="true" />
           <div className="min-w-0">
             <Link
               href={`/dashboard/documents/${doc.id}`}
-              className="block max-w-[240px] truncate font-medium hover:text-accent hover:underline"
+              className="block max-w-[260px] truncate font-medium text-foreground hover:text-accent hover:underline"
               title={`View ${doc.originalFilename}`}
             >
               {doc.originalFilename}
             </Link>
             <p className="text-xs text-muted">
               {doc.failureCode ? (
-                <span className="text-rose-600 dark:text-rose-50">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
+                <span className="text-red-700">{doc.failureCode.replaceAll("_", " ").toLowerCase()}</span>
               ) : doc.disputedSince ? (
-                <span className="text-orange-700 dark:text-orange-50">Raised with supplier {formatDate(doc.disputedSince)}</span>
+                <span className="text-blue-700">Raised with supplier {formatDate(doc.disputedSince)}</span>
               ) : isImage ? (
                 "Image"
               ) : (
@@ -396,16 +392,13 @@ function EmptyState({
         : "Uploaded invoices and receipts will appear here once you add them.";
 
   return (
-    <div className="flex flex-col items-center px-6 py-16 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-subtle text-muted">
-        <InboxIcon className="size-6" />
-      </span>
-      <h3 className="mt-4 text-sm font-semibold">{title}</h3>
+    <div className="flex flex-col items-center px-6 py-14 text-center">
+      <h3 className="text-sm font-semibold">{title}</h3>
       <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
       {(status || pageOutOfRange || filtered) && (
         <Link
           href={pageOutOfRange ? dashboardHref(status, 1, filters) : filtered ? dashboardHref(status) : "/dashboard"}
-          className="mt-5 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground hover:opacity-90"
+          className="mt-4 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium hover:bg-subtle"
         >
           {pageOutOfRange ? "Back to first page" : filtered ? "Clear filters" : "View all documents"}
         </Link>
@@ -417,16 +410,12 @@ function EmptyState({
 export function DocumentsSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Loading documents">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-[92px] animate-pulse rounded-2xl border border-line bg-card" />
-        ))}
-      </div>
-      <div className="overflow-hidden rounded-2xl border border-line bg-card">
+      <div className="h-[88px] animate-pulse rounded-xl border border-line bg-card" />
+      <div className="overflow-hidden rounded-xl border border-line bg-card">
         <div className="h-12 border-b border-line" />
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="flex items-center gap-4 border-b border-line px-4 py-3.5 last:border-0">
-            <div className="size-9 animate-pulse rounded-lg bg-subtle" />
+            <div className="size-5 animate-pulse rounded bg-subtle" />
             <div className="h-3 w-48 animate-pulse rounded bg-subtle" />
             <div className="ml-auto h-3 w-24 animate-pulse rounded bg-subtle" />
           </div>

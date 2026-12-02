@@ -196,7 +196,7 @@ export default function UploadDropzone() {
   const finished = items.filter((item) => item.state === "done" || item.state === "error");
 
   return (
-    <section className="rounded-2xl border border-line bg-card p-4 shadow-sm">
+    <section className="rounded-xl border border-line bg-card p-3">
       <div
         role="button"
         tabIndex={0}
@@ -214,25 +214,23 @@ export default function UploadDropzone() {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-8 text-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent sm:flex-row sm:text-left ${
-          dragging ? "border-accent bg-accent-soft" : "border-line hover:border-accent/60 hover:bg-subtle/60"
+        className={`flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed px-4 py-4 text-center transition-colors sm:flex-row sm:text-left ${
+          dragging ? "border-accent bg-accent-soft" : "border-line-strong hover:border-accent hover:bg-stone-50"
         }`}
       >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
-          <UploadIcon className="size-5" />
-        </span>
+        <UploadIcon className="size-5 shrink-0 text-stone-400" aria-hidden="true" />
         <div className="flex-1">
           <p className="text-sm font-medium">
             {dragging ? "Drop to upload" : (
               <>
-                Drag & drop invoices here, or <span className="text-accent">browse</span>
+                Drop invoices or receipts here, or <span className="text-accent underline-offset-2 hover:underline">choose files</span>
               </>
             )}
           </p>
           <p className="mt-0.5 text-xs text-muted">PDF, JPG or PNG · up to 10 MB each</p>
         </div>
         <span className="hidden rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground sm:inline-block">
-          {busy ? "Uploading…" : "Upload files"}
+          {busy ? "Uploading…" : "Upload"}
         </span>
         <input ref={inputRef} type="file" accept={ACCEPT_ATTR} multiple hidden onChange={onInputChange} />
       </div>
@@ -265,15 +263,7 @@ function UploadRow({ item }: { item: UploadItem }) {
 
   return (
     <li className="flex items-center gap-3 py-2.5">
-      <span
-        className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
-          isError
-            ? "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50"
-            : isDone
-              ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-400/25 dark:text-emerald-50"
-              : "bg-subtle text-muted"
-        }`}
-      >
+      <span className={`shrink-0 ${isError ? "text-red-600" : isDone ? "text-teal-600" : "text-stone-400"}`}>
         {isError ? <AlertIcon className="size-4" /> : isDone ? <CheckIcon className="size-4" /> : <FileIcon className="size-4" />}
       </span>
       <div className="min-w-0 flex-1">
@@ -290,7 +280,7 @@ function UploadRow({ item }: { item: UploadItem }) {
             <div className="h-full rounded-full bg-accent transition-[width] duration-200" style={{ width: `${item.progress}%` }} />
           </div>
         ) : (
-          <p className={`mt-0.5 text-xs ${isError ? "text-rose-600 dark:text-rose-50" : item.message ? "text-amber-700 dark:text-amber-50" : "text-muted"}`}>
+          <p className={`mt-0.5 text-xs ${isError ? "text-red-600" : item.message ? "text-amber-700" : "text-muted"}`}>
             {item.message ?? "Uploaded"}
           </p>
         )}

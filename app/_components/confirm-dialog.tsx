@@ -50,7 +50,7 @@ export default function ConfirmDialog({
       onClick={(event) => {
         if (event.target === ref.current && !pending) onCancel(); // click on the backdrop
       }}
-      className={`m-auto ${wide ? "w-[min(40rem,calc(100vw-2rem))]" : "w-[min(28rem,calc(100vw-2rem))]"} rounded-2xl border border-line bg-card p-0 text-foreground shadow-xl`}
+      className={`m-auto ${wide ? "w-[min(40rem,calc(100vw-2rem))]" : "w-[min(28rem,calc(100vw-2rem))]"} rounded-xl border border-line bg-card p-0 text-foreground shadow-lg`}
     >
       <div className="p-5">
         <h2 className="text-base font-semibold">{title}</h2>
@@ -61,7 +61,7 @@ export default function ConfirmDialog({
           type="button"
           onClick={onCancel}
           disabled={pending}
-          className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-foreground disabled:opacity-50"
+          className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:bg-subtle hover:text-foreground disabled:opacity-50"
         >
           Cancel
         </button>
@@ -70,8 +70,8 @@ export default function ConfirmDialog({
           onClick={onConfirm}
           disabled={pending || confirmDisabled}
           autoFocus
-          className={`rounded-lg px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 ${
-            tone === "danger" ? "bg-rose-600 text-white" : "bg-accent text-accent-foreground"
+          className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
+            tone === "danger" ? "bg-red-600 text-white hover:bg-red-700" : "bg-accent text-accent-foreground hover:bg-accent-hover"
           }`}
         >
           {pending ? "Working…" : confirmLabel}

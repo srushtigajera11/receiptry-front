@@ -38,12 +38,12 @@ export default function ProcessButton({ documentId, label }: { documentId: strin
         type="button"
         onClick={handleClick}
         disabled={pending}
-        className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium transition-colors hover:bg-subtle disabled:opacity-60"
+        className="rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-medium transition-colors hover:bg-subtle disabled:opacity-60"
       >
         {pending ? "Starting…" : label}
       </button>
       {error && (
-        <p role="alert" className="max-w-[160px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-50">
+        <p role="alert" className="max-w-[160px] text-right text-[11px] leading-tight text-red-600">
           {error}
         </p>
       )}

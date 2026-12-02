@@ -6,12 +6,12 @@ import "./globals.css";
 // Fonts are self-hosted from npm packages, so neither `next dev` nor the
 // Vercel build has to download anything from Google Fonts.
 //
-// Jost: an open-source geometric sans in the Futura tradition — bold display
-// words and tracked uppercase labels, matching the brand reference.
-const jost = localFont({
-  src: "../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2",
-  variable: "--font-jost",
-  weight: "100 900",
+// IBM Plex Sans: an open-source, engineered grotesque made for software and
+// documents; reads well at small sizes and has clear figures for amounts.
+const plex = localFont({
+  src: "../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2",
+  variable: "--font-plex",
+  weight: "100 700",
   display: "swap",
 });
 
@@ -24,9 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${jost.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${plex.variable} ${GeistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

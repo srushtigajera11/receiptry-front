@@ -12,8 +12,8 @@ export default function DashboardError({ error, retry }: { error: unknown; retry
   }, [error]);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-line bg-card px-6 py-12 text-center shadow-sm">
-      <span className="flex size-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-xl border border-line bg-card px-6 py-12 text-center shadow-sm">
+      <span className="flex size-12 items-center justify-center rounded-full bg-red-50 text-red-600">
         <AlertIcon className="size-6" />
       </span>
       <h2 className="mt-4 text-base font-semibold">Couldn&apos;t load this page</h2>
@@ -22,11 +22,11 @@ export default function DashboardError({ error, retry }: { error: unknown; retry
         <button
           type="button"
           onClick={() => retry()}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:opacity-90"
+          className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent-hover"
         >
           Try again
         </button>
-        <Link href="/dashboard" className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-subtle">
+        <Link href="/dashboard" className="rounded-xl border border-line px-4 py-2 text-sm font-medium hover:bg-subtle">
           All documents
         </Link>
       </div>

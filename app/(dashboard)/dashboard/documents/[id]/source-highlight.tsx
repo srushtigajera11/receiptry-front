@@ -107,7 +107,7 @@ export function SourcePreview({
   }
 
   return (
-    <section aria-label="Original document" className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+    <section aria-label="Original document" className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
         <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
           <span className="font-medium">Original document</span>
@@ -123,7 +123,7 @@ export function SourcePreview({
                 onClick={() => goToPage(page - 1)}
                 disabled={page <= 1}
                 aria-label="Previous page"
-                className="rounded-md px-1.5 py-0.5 hover:bg-subtle disabled:opacity-40"
+                className="rounded-lg px-1.5 py-0.5 hover:bg-subtle disabled:opacity-40"
               >
                 ‹
               </button>
@@ -135,21 +135,21 @@ export function SourcePreview({
                 onClick={() => goToPage(page + 1)}
                 disabled={page >= pages}
                 aria-label="Next page"
-                className="rounded-md px-1.5 py-0.5 hover:bg-subtle disabled:opacity-40"
+                className="rounded-lg px-1.5 py-0.5 hover:bg-subtle disabled:opacity-40"
               >
                 ›
               </button>
             </div>
           )}
           {!isImage && (
-            <div role="group" aria-label="Preview mode" className="flex rounded-lg border border-line p-0.5 text-xs">
+            <div role="group" aria-label="Preview mode" className="flex rounded-xl border border-line p-0.5 text-xs">
               {(["highlights", "pdf"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setView(mode)}
                   aria-pressed={view === mode}
-                  className={`rounded-md px-2 py-0.5 font-medium transition-colors ${
+                  className={`rounded-lg px-2 py-0.5 font-medium transition-colors ${
                     view === mode ? "bg-accent text-accent-foreground" : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -174,7 +174,7 @@ export function SourcePreview({
               src={imageUrl}
               alt={`Preview of ${filename}${pages > 1 ? `, page ${page}` : ""}`}
               onLoad={() => setLoaded(true)}
-              className="block h-auto max-w-full rounded-md shadow-sm"
+              className="block h-auto max-w-full rounded-lg shadow-sm"
             />
             {loaded &&
               onPage.map(([field, region]) => {
@@ -240,7 +240,7 @@ export function LocateButton({ field, label }: { field: string; label: string })
       aria-label={`Show where ${label} was read on the document`}
       aria-pressed={isActive}
       title="Show on document"
-      className={`ml-1.5 inline-flex size-5 items-center justify-center rounded-md transition-colors ${
+      className={`ml-1.5 inline-flex size-5 items-center justify-center rounded-lg transition-colors ${
         isActive ? "bg-accent text-accent-foreground" : "text-muted hover:bg-subtle hover:text-foreground"
       }`}
     >

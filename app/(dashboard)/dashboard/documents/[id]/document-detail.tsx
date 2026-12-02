@@ -36,16 +36,12 @@ export default async function DocumentDetailView({ id }: { id: string }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span
-            className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${
-              isImage
-                ? "bg-violet-50 text-violet-600 dark:bg-violet-400/25 dark:text-violet-50"
-                : "bg-rose-50 text-rose-600 dark:bg-rose-400/25 dark:text-rose-50"
-            }`}
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-card text-stone-500"
           >
             {isImage ? <ImageIcon className="size-5" /> : <FileIcon className="size-5" />}
           </span>
           <div className="min-w-0">
-            <h2 className="glass-title truncate text-xl font-semibold tracking-tight" title={doc.originalFilename}>
+            <h2 className="truncate text-xl font-semibold tracking-tight" title={doc.originalFilename}>
               {doc.originalFilename}
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
@@ -70,13 +66,13 @@ export default async function DocumentDetailView({ id }: { id: string }) {
                 href={fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-subtle"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-subtle"
               >
                 <ExternalLinkIcon className="size-4" /> Open
               </a>
               <a
                 href={`${fileUrl}?download=1`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-subtle"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:bg-subtle"
               >
                 <DownloadIcon className="size-4" /> Download
               </a>
@@ -141,12 +137,12 @@ export default async function DocumentDetailView({ id }: { id: string }) {
 
 function FailureBanner({ code, attempts }: { code: string; attempts: number }) {
   return (
-    <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm dark:border-white/30 dark:bg-rose-400/25">
-      <AlertIcon className="mt-0.5 size-5 shrink-0 text-rose-600 dark:text-rose-50" />
+    <div role="alert" className="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm">
+      <AlertIcon className="mt-0.5 size-5 shrink-0 text-red-600" />
       <div>
-        <p className="font-medium text-rose-800 dark:text-rose-50">Processing failed</p>
-        <p className="mt-0.5 text-rose-700 dark:text-rose-50">{failureMessage(code)}</p>
-        <p className="mt-1 text-xs text-rose-600/80 dark:text-rose-50/70">
+        <p className="font-medium text-red-800">Processing failed</p>
+        <p className="mt-0.5 text-red-700">{failureMessage(code)}</p>
+        <p className="mt-1 text-xs text-red-600/80">
           Code <span className="font-mono">{code}</span> · {attempts} {attempts === 1 ? "attempt" : "attempts"} · use Retry to try again
         </p>
       </div>
@@ -156,16 +152,16 @@ function FailureBanner({ code, attempts }: { code: string; attempts: number }) {
 
 function ApprovedBanner({ expense }: { expense: NonNullable<DocumentDetail["expense"]> }) {
   return (
-    <div role="status" className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm dark:border-white/30 dark:bg-emerald-400/25">
-      <CheckIcon className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-50" />
+    <div role="status" className="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm">
+      <CheckIcon className="mt-0.5 size-5 shrink-0 text-teal-600" />
       <div>
-        <p className="font-medium text-emerald-800 dark:text-emerald-50">Approved</p>
-        <p className="mt-0.5 text-emerald-700 dark:text-emerald-50">
+        <p className="font-medium text-teal-800">Approved</p>
+        <p className="mt-0.5 text-teal-700">
           {expense.approvedBy ? <>By {expense.approvedBy.email}</> : "Approved"}
           {expense.approvedAt && <> on {formatDateTime(expense.approvedAt)}</>}. The fields are locked and ready for export.
         </p>
         {expense.approvalNote && (
-          <p className="mt-2 rounded-lg bg-amber-100/70 px-3 py-2 text-amber-900 dark:bg-amber-400/20 dark:text-amber-50">
+          <p className="mt-2 rounded-xl bg-amber-100/70 px-3 py-2 text-amber-900">
             <span className="font-medium">Approved with an exception:</span> {expense.approvalNote}
           </p>
         )}
@@ -176,7 +172,7 @@ function ApprovedBanner({ expense }: { expense: NonNullable<DocumentDetail["expe
 
 function ArchivedBanner({ replacedBy }: { replacedBy: { id: string; originalFilename: string } | null }) {
   return (
-    <div role="status" className="flex items-start gap-3 rounded-2xl border border-line bg-subtle p-4 text-sm">
+    <div role="status" className="flex items-start gap-3 rounded-xl border border-line bg-subtle p-4 text-sm">
       <ArchiveIcon className="mt-0.5 size-5 shrink-0 text-muted" />
       <div>
         <p className="font-medium">{replacedBy ? "Replaced by a revised invoice" : "Archived"}</p>
@@ -198,11 +194,11 @@ function ArchivedBanner({ replacedBy }: { replacedBy: { id: string; originalFile
 
 function CorrectionBanner({ corrections }: { corrections: DocumentDetail["correctionFor"] }) {
   return (
-    <div role="status" className="flex items-start gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-4 text-sm dark:border-white/25 dark:bg-violet-400/20">
-      <LinkIcon className="mt-0.5 size-5 shrink-0 text-violet-600 dark:text-violet-50" />
+    <div role="status" className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm">
+      <LinkIcon className="mt-0.5 size-5 shrink-0 text-blue-600" />
       <div className="space-y-0.5">
         {corrections.map((c) => (
-          <p key={c.id} className="text-violet-900 dark:text-violet-50">
+          <p key={c.id} className="text-blue-900">
             The supplier&apos;s {c.resolution === "credit_note" ? "credit note" : "revised invoice"} for{" "}
             <Link href={`/dashboard/documents/${c.id}`} className="font-medium underline-offset-2 hover:underline">
               {c.originalFilename}
@@ -217,7 +213,7 @@ function CorrectionBanner({ corrections }: { corrections: DocumentDetail["correc
 
 function ProgressBanner({ status }: { status: "uploaded" | "processing" }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800 dark:border-white/30 dark:bg-sky-400/25 dark:text-sky-50">
+    <div className="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-800">
       <span className="size-2 animate-pulse rounded-full bg-sky-500" aria-hidden="true" />
       {status === "processing"
         ? "Reading the document… extracted fields will appear here automatically."
@@ -232,7 +228,7 @@ function ProgressBanner({ status }: { status: "uploaded" | "processing" }) {
 
 function FilePreview({ url, isImage, available, filename }: { url: string; isImage: boolean; available: boolean; filename: string }) {
   return (
-    <section aria-label="Original document" className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+    <section aria-label="Original document" className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
       <div className="border-b border-line px-4 py-2.5 text-xs font-medium text-muted">Original document</div>
       {!available ? (
         <div className="flex h-[480px] flex-col items-center justify-center gap-2 bg-subtle/50 px-6 text-center">
@@ -244,7 +240,7 @@ function FilePreview({ url, isImage, available, filename }: { url: string; isIma
         <div className="flex max-h-[75vh] min-h-[320px] items-center justify-center overflow-auto bg-subtle/50 p-4">
           {/* Plain <img>: the file streams from our API with auth cookies, so next/image optimisation doesn't apply */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={`Preview of ${filename}`} className="max-h-[70vh] w-auto max-w-full rounded-md object-contain shadow-sm" />
+          <img src={url} alt={`Preview of ${filename}`} className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain shadow-sm" />
         </div>
       ) : (
         <iframe src={url} title={`Preview of ${filename}`} className="h-[75vh] min-h-[480px] w-full bg-subtle/50" />
@@ -259,9 +255,9 @@ function FilePreview({ url, isImage, available, filename }: { url: string; isIma
 
 function Card({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-card shadow-sm">
+    <section className="rounded-xl border border-line bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">{title}</h3>
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
         {action}
       </div>
       <div className="p-4">{children}</div>
@@ -275,9 +271,9 @@ function IssuesCard({ issues }: { issues: ValidationIssue[] }) {
 
   if (issues.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-white/30 dark:bg-emerald-400/25 dark:text-emerald-50">
+      <div className="flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-800">
         <CheckIcon className="size-5 shrink-0" />
-        All checks passed — ready for review.
+        All checks passed.
       </div>
     );
   }
@@ -287,9 +283,9 @@ function IssuesCard({ issues }: { issues: ValidationIssue[] }) {
       title="Checks"
       action={
         <span className="text-xs text-muted">
-          {errors.length > 0 && <span className="text-rose-600 dark:text-rose-50">{errors.length} to fix</span>}
+          {errors.length > 0 && <span className="text-red-600">{errors.length} to fix</span>}
           {errors.length > 0 && warnings.length > 0 && " · "}
-          {warnings.length > 0 && <span className="text-amber-700 dark:text-amber-50">{warnings.length} to check</span>}
+          {warnings.length > 0 && <span className="text-amber-700">{warnings.length} to check</span>}
         </span>
       }
     >
@@ -297,7 +293,7 @@ function IssuesCard({ issues }: { issues: ValidationIssue[] }) {
         {[...errors, ...warnings].map((issue, index) => (
           <li key={`${issue.code}-${issue.field ?? index}`} className="flex gap-2.5 text-sm">
             <span
-              className={`mt-1.5 size-2 shrink-0 rounded-full ${issue.severity === "error" ? "bg-rose-500" : "bg-amber-500"}`}
+              className={`mt-1.5 size-2 shrink-0 rounded-full ${issue.severity === "error" ? "bg-red-500" : "bg-amber-500"}`}
               aria-hidden="true"
             />
             <span>
@@ -365,13 +361,13 @@ function ExtractedFieldsCard({
               <dt className="text-sm text-muted">{label}</dt>
               <dd className="flex items-center gap-2 text-right text-sm">
                 {typeof confidence === "number" && confidence > 0 && confidence < 0.8 && (
-                  <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-400/25 dark:text-amber-50">
+                  <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-700">
                     {Math.round(confidence * 100)}%
                   </span>
                 )}
                 <span
                   className={`font-medium ${kind === "money" ? "tabular-nums" : ""} ${
-                    hasError ? "text-rose-600 dark:text-rose-50" : hasWarning ? "text-amber-700 dark:text-amber-50" : ""
+                    hasError ? "text-red-600" : hasWarning ? "text-amber-700" : ""
                   }`}
                 >
                   {value ?? <span className="font-normal text-muted/70">Not found</span>}
@@ -448,18 +444,18 @@ export function DocumentDetailSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading document">
       <div className="flex items-center gap-3">
-        <div className="size-11 animate-pulse rounded-2xl bg-subtle" />
+        <div className="size-10 animate-pulse rounded-lg bg-subtle" />
         <div className="space-y-2">
           <div className="h-5 w-64 animate-pulse rounded bg-subtle" />
           <div className="h-3.5 w-40 animate-pulse rounded bg-subtle" />
         </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="h-[480px] animate-pulse rounded-2xl border border-line bg-card" />
+        <div className="h-[480px] animate-pulse rounded-xl border border-line bg-card" />
         <div className="space-y-5">
-          <div className="h-12 animate-pulse rounded-2xl border border-line bg-card" />
-          <div className="h-72 animate-pulse rounded-2xl border border-line bg-card" />
-          <div className="h-48 animate-pulse rounded-2xl border border-line bg-card" />
+          <div className="h-12 animate-pulse rounded-xl border border-line bg-card" />
+          <div className="h-72 animate-pulse rounded-xl border border-line bg-card" />
+          <div className="h-48 animate-pulse rounded-xl border border-line bg-card" />
         </div>
       </div>
     </div>

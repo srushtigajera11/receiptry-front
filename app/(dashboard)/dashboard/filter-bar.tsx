@@ -4,7 +4,7 @@ import type { DocumentStatus, ListFilters } from "../../lib/documents";
 import { hasFilters } from "../../lib/documents";
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 // Search + filters as a GET form: submitting navigates to
 // /dashboard?search=…&dateFrom=… (client-side via next/form, plain HTML
@@ -31,15 +31,15 @@ export default function FilterBar({ filters, status }: { filters: ListFilters; s
       </label>
 
       <label className="block">
-        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted lg:sr-only">Issued from</span>
+        <span className="mb-1 block text-xs font-medium text-muted lg:sr-only">Issued from</span>
         <input type="date" name="dateFrom" defaultValue={filters.dateFrom ?? ""} aria-label="Issued from" title="Issued from" className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted lg:sr-only">Issued to</span>
+        <span className="mb-1 block text-xs font-medium text-muted lg:sr-only">Issued to</span>
         <input type="date" name="dateTo" defaultValue={filters.dateTo ?? ""} aria-label="Issued to" title="Issued to" className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted lg:sr-only">Min total</span>
+        <span className="mb-1 block text-xs font-medium text-muted lg:sr-only">Min total</span>
         <input
           type="text"
           inputMode="decimal"
@@ -53,7 +53,7 @@ export default function FilterBar({ filters, status }: { filters: ListFilters; s
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted lg:sr-only">Max total</span>
+        <span className="mb-1 block text-xs font-medium text-muted lg:sr-only">Max total</span>
         <input
           type="text"
           inputMode="decimal"
@@ -70,12 +70,12 @@ export default function FilterBar({ filters, status }: { filters: ListFilters; s
       <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
         <button
           type="submit"
-          className="flex-1 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 lg:flex-none"
+          className="flex-1 rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover lg:flex-none"
         >
           Apply
         </button>
         {active && (
-          <Link href={clearHref} className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-foreground">
+          <Link href={clearHref} className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:text-foreground">
             Clear
           </Link>
         )}

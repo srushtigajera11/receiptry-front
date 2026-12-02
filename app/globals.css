@@ -1,19 +1,33 @@
 @import "tailwindcss";
 
 /* Design tokens. Use them as Tailwind colours: bg-canvas, bg-card, border-line,
-   text-muted, bg-accent … Each has a dark-mode value, so components never need
-   their own dark: variants for these surfaces. */
+   text-muted, bg-accent … Components use these instead of hard-coded surface
+   colours, so the palette is changed here, once.
+
+   Palette ("warm amber"):
+     #C2410C  orange-700  primary: actions, links, selection, focus
+     #9A3412  orange-800  primary hover
+     #F59E0B  amber-500   second colour of the page background light
+     #F3EBDF  sand        page canvas (white cards stand out on it); neutrals are Tailwind's warm "stone"
+     #0D9488  teal-600    success: approved, verified, done
+   Status colours: amber (needs review), blue (waiting on supplier), red
+   (failed). Orange is the brand, so no status uses it. */
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --canvas: #f6f7f9;
+  --background: #f3ebdf;
+  --foreground: #1c1917;
+  --canvas: #f3ebdf;
   --card: #ffffff;
-  --subtle: #f1f5f9;
-  --line: #e2e8f0;
-  --muted: #64748b;
-  --accent: #4f46e5;
-  --accent-soft: #eef2ff;
+  --subtle: #f6f1ea;
+  /* Dividers must read on both white cards and the cream canvas */
+  --line: #d6d3d1;
+  --line-strong: #a8a29e;
+  --muted: #57534e;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-soft: #fff7ed;
   --accent-foreground: #ffffff;
+  --success: #0d9488;
+  --success-soft: #f0fdfa;
 }
 
 @theme inline {
@@ -23,27 +37,24 @@
   --color-card: var(--card);
   --color-subtle: var(--subtle);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-jost);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-plex);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0d12;
-    --foreground: #e5e7eb;
-    --canvas: #0b0d12;
-    --card: #12151c;
-    --subtle: #1a1e27;
-    --line: #232834;
-    --muted: #8b93a7;
-    --accent: #818cf8;
-    --accent-soft: #1e1b4b;
-    --accent-foreground: #0b0d12;
-  }
+/* Light theme only. `dark:` variants only apply under a .dark class, which
+   nothing sets, so the UI never switches to dark with the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  color-scheme: light;
 }
 
 body {
@@ -51,331 +62,27 @@ body {
   color: var(--foreground);
 }
 
-/* ===========================================================================
-   Glass theme — the signed-in panel and login (class "glass" on their root)
-   ===========================================================================
-   Frosted, translucent panels over a vivid gradient with soft colour blooms.
-   It works by re-pointing the design tokens above, so components keep their
-   classes (bg-card, border-line, text-muted, bg-accent …) and pick up glass.
-   Inside .glass the `dark:` variant also applies: those variants were written
-   for light text on a coloured background, which is exactly what glass needs. */
-
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    @slot;
-  }
-  &:where(.glass, .glass *) {
-    @slot;
-  }
+/* One focus style everywhere: an orange ring, only for keyboard focus */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-/* Brand palette. "Ink" is a near-black taken from the navy end: the base stays
-   neutral and dark so the palette reads as light and accents, not a blue wash. */
-:root {
-  --glass-mist: #f2e6ee;
-  --glass-blush: #ffccf2;
-  --glass-periwinkle: #977dff;
-  --glass-blue: #0033ff;
-  --glass-indigo: #0600ab;
-  --glass-navy: #00033d;
-  --glass-ink: #05040f;
-  --glass-fill: rgba(255, 255, 255, 0.065);
-  --glass-border: rgba(226, 232, 240, 0.09);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  --glass-ease: cubic-bezier(0.16, 1, 0.3, 1);
+::selection {
+  background: #fed7aa;
+  color: var(--foreground);
 }
 
-.glass {
-  --background: transparent;
-  --foreground: #ffffff;
-  --canvas: transparent;
-  --card: var(--glass-fill);
-  --subtle: rgba(255, 255, 255, 0.06);
-  --line: var(--glass-border);
-  --muted: rgba(242, 230, 238, 0.66);
-  --accent: var(--glass-mist);
-  --accent-soft: rgba(151, 125, 255, 0.2);
-  --accent-foreground: var(--glass-indigo);
-  position: relative;
-  isolation: isolate; /* keeps the backdrop's negative z-index inside the panel */
-  color: #ffffff;
+/* Page background: the plain canvas; the colour behind the page heading comes
+   from the Mosaic Lens band (_components/page-backdrop.tsx). */
+.app-canvas {
+  background-color: var(--canvas);
 }
 
-/* Overscroll / rubber-band areas match the base instead of flashing white */
-body:has(.glass) {
-  background: var(--glass-ink);
+/* Native dialogs: a plain, dim veil (no blur) */
+dialog::backdrop {
+  background: rgba(28, 25, 23, 0.4);
 }
-
-/* Quiet backdrop: a deep neutral base with a faint violet lift. */
-.glass-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 78% 58% at 50% -24%, rgba(112, 96, 180, 0.13), transparent 72%),
-    radial-gradient(ellipse 62% 52% at 100% 110%, rgba(25, 27, 54, 0.42), transparent 76%),
-    #0b0c12;
-}
-
-/* Fine grid, visible only near the top */
-.glass-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(242, 230, 238, 0.012) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(242, 230, 238, 0.012) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-}
-
-/* Film grain: breaks up gradient banding and gives the glass a tactile feel */
-.glass-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-.glass-blob {
-  position: absolute;
-  width: 32rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: blur(100px);
-  will-change: transform;
-  animation: glass-drift 28s ease-in-out infinite alternate;
-}
-.glass-blob-periwinkle {
-  background: var(--glass-periwinkle);
-  opacity: 0.12;
-}
-.glass-blob-blush {
-  background: var(--glass-blush);
-  opacity: 0.055;
-  animation-duration: 34s;
-  animation-delay: -9s;
-  animation-direction: alternate-reverse;
-}
-.glass-blob-blue {
-  background: var(--glass-blue);
-  opacity: 0.07;
-  animation-duration: 40s;
-  animation-delay: -17s;
-}
-
-@keyframes glass-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(14vw, 10vh, 0) scale(1.15);
-  }
-  66% {
-    transform: translate3d(-6vw, 18vh, 0) scale(0.9);
-  }
-  100% {
-    transform: translate3d(8vw, -6vh, 0) scale(1.05);
-  }
-}
-
-/* Frosted surfaces: every card-coloured panel (not form fields, which stay
-   simply translucent so text stays crisp and blur layers don't stack up) */
-.glass .bg-card:not(input, textarea, select) {
-  -webkit-backdrop-filter: blur(14px) saturate(112%);
-  backdrop-filter: blur(14px) saturate(112%);
-}
-
-/* Confirmation dialogs need an opaque enough surface and brighter secondary
-   copy so their message stays readable above the page backdrop. */
-.glass dialog {
-  --card: rgba(18, 20, 30, 0.97);
-  --subtle: rgba(255, 255, 255, 0.06);
-  --line: rgba(226, 232, 240, 0.15);
-  --muted: #d1d5df;
-  background-color: var(--card);
-  -webkit-backdrop-filter: blur(16px) saturate(118%);
-  backdrop-filter: blur(16px) saturate(118%);
-}
-
-/* Soft separation keeps cards readable without drawing attention to the effect. */
-.glass .shadow-sm {
-  box-shadow:
-    var(--glass-edge),
-    0 8px 28px -16px rgba(0, 0, 0, 0.7);
-}
-
-/* Quiet frosted surfaces for the sidebar, header and summary cards. */
-.glass-fluted {
-  border-color: var(--glass-border);
-  background-color: rgba(19, 20, 29, 0.52);
-  -webkit-backdrop-filter: blur(14px) saturate(112%);
-  backdrop-filter: blur(14px) saturate(112%);
-}
-
-/* Gradient page titles: white into blush and a light periwinkle (large bold
-   text on the ink base; every stop is well above 4.5:1) */
-.glass-title {
-  width: fit-content; /* the gradient spans the words, not the whole row */
-  max-width: 100%;
-  background: linear-gradient(100deg, #ffffff 0%, var(--glass-blush) 55%, #c4b5ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Primary buttons: mist pill with a periwinkle glow and a gentle lift */
-.glass .bg-accent:is(button, a) {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 6px 24px -8px rgba(151, 125, 255, 0.6);
-  transition:
-    transform 200ms var(--glass-ease),
-    box-shadow 200ms var(--glass-ease),
-    opacity 150ms ease;
-}
-.glass .bg-accent:is(button, a):not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 0 0 1px rgba(255, 204, 242, 0.6),
-    0 10px 32px -6px rgba(151, 125, 255, 0.75);
-}
-
-/* Stat tiles: lift on hover with a light sweep across the ribs */
-.glass main .glass-fluted {
-  transition:
-    transform 300ms var(--glass-ease),
-    border-color 300ms ease,
-    box-shadow 300ms ease;
-}
-.glass main .glass-fluted::after {
-  content: none;
-}
-.glass main .glass-fluted:hover {
-  transform: translateY(-1px);
-  border-color: rgba(226, 232, 240, 0.15);
-  box-shadow:
-    var(--glass-edge),
-    0 10px 28px -16px rgba(0, 0, 0, 0.75);
-}
-
-/* Entrance: each block of a page rises in, slightly staggered. `backwards`
-   (not `both`) so no transform is left behind once it has played. */
-@keyframes glass-rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-}
-.glass main > * > *,
-.glass main .grid > .glass-fluted,
-.glass .glass-card-in {
-  animation: glass-rise 600ms var(--glass-ease) backwards;
-}
-.glass main > * > :nth-child(2) {
-  animation-delay: 60ms;
-}
-.glass main > * > :nth-child(3) {
-  animation-delay: 120ms;
-}
-.glass main > * > :nth-child(n + 4) {
-  animation-delay: 180ms;
-}
-.glass main .grid > .glass-fluted:nth-child(2) {
-  animation-delay: 70ms;
-}
-.glass main .grid > .glass-fluted:nth-child(3) {
-  animation-delay: 140ms;
-}
-.glass main .grid > .glass-fluted:nth-child(4) {
-  animation-delay: 210ms;
-}
-
-/* Active navigation item: a restrained tint that stays secondary to content. */
-.glass nav [aria-current="page"] {
-  box-shadow: inset 0 0 0 1px rgba(151, 125, 255, 0.2);
-}
-
-/* Visible focus on every control */
-.glass :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--glass-blush);
-  outline-offset: 3px;
-}
-
-/* Typography (Futura-style, like the brand reference): bold display headings,
-   bold uppercase labels with wide tracking */
-.glass :is(h1, h2) {
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.glass .uppercase {
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
-
-/* Slim translucent scrollbars instead of the bright default ones */
-.glass,
-.glass * {
-  scrollbar-color: rgba(242, 230, 238, 0.25) transparent;
-  scrollbar-width: thin;
-}
-
-.glass ::selection {
-  background: rgba(255, 204, 242, 0.35);
-  color: #ffffff;
-}
-
-/* Date pickers: light calendar icon on dark glass */
-.glass input[type="date"] {
-  color-scheme: dark;
-}
-
-/* Modal backdrop: a frosted veil */
-.glass dialog::backdrop {
-  background: rgba(5, 4, 15, 0.35);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    --card: #0d0c22;
-    --subtle: #17153a;
-  }
-  .glass .bg-card:not(input, textarea, select),
-  .glass-fluted,
-  .glass dialog::backdrop {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .glass-fluted {
-    background-color: #11131b;
-  }
-  .glass-blob,
-  .glass-backdrop::after {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glass-blob,
-  .glass main *,
-  .glass .glass-card-in {
-    animation: none !important;
-  }
-  .glass .bg-accent:is(button, a):not(:disabled):hover,
-  .glass main .glass-fluted:hover {
-    transform: none;
-  }
-  .glass main .glass-fluted::after {
-    display: none;
-  }
-}
-
 
 /* ===========================================================================
    Click-to-source highlights on the original document (review screen)
@@ -383,63 +90,36 @@ body:has(.glass) {
 /* Drawn over a white page, so these colours are chosen for contrast on white */
 .source-box {
   position: absolute;
-  border: 1px dashed rgba(124, 92, 255, 0.55);
-  border-radius: 4px;
-  background: rgba(124, 92, 255, 0.06);
+  border: 1px dashed rgba(194, 65, 12, 0.5);
+  border-radius: 2px;
+  background: rgba(194, 65, 12, 0.05);
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 200ms ease;
+    background-color 120ms ease,
+    border-color 120ms ease;
 }
 .source-box:hover {
   border-style: solid;
-  background: rgba(124, 92, 255, 0.14);
-}
-.source-box:focus-visible {
-  outline: 2px solid #ffccf2;
-  outline-offset: 2px;
+  background: rgba(194, 65, 12, 0.12);
 }
 .source-box-active {
-  border: 2px solid #7c5cff;
-  background: rgba(124, 92, 255, 0.18);
-  box-shadow:
-    0 0 0 4px rgba(124, 92, 255, 0.18),
-    0 0 24px rgba(124, 92, 255, 0.45);
-  animation: source-pulse 1.2s ease-out 1;
+  border: 2px solid #c2410c;
+  background: rgba(194, 65, 12, 0.14);
   z-index: 1;
 }
 .source-box-label {
   position: absolute;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 3px);
   left: -2px;
   white-space: nowrap;
-  border-radius: 6px;
-  background: #7c5cff;
-  padding: 1px 7px;
+  border-radius: 3px;
+  background: #c2410c;
+  padding: 0 6px;
   font-size: 11px;
   font-weight: 600;
   line-height: 18px;
   color: #ffffff;
-  text-shadow: none;
   pointer-events: none;
-}
-@keyframes source-pulse {
-  0% {
-    box-shadow:
-      0 0 0 0 rgba(124, 92, 255, 0.55),
-      0 0 24px rgba(124, 92, 255, 0.45);
-  }
-  100% {
-    box-shadow:
-      0 0 0 12px rgba(124, 92, 255, 0),
-      0 0 24px rgba(124, 92, 255, 0.45);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .source-box-active {
-    animation: none;
-  }
 }
 
 /* Edge/IE draw their own eye button in password fields; ours replaces it */

@@ -43,12 +43,12 @@ export default function ArchiveButton({ documentId, filename }: { documentId: st
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-subtle hover:text-foreground"
       >
         <ArchiveIcon className="size-4" /> Archive
       </button>
       {error && (
-        <p role="alert" className="max-w-[200px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-50">
+        <p role="alert" className="max-w-[200px] text-right text-[11px] leading-tight text-red-600">
           {error}
         </p>
       )}

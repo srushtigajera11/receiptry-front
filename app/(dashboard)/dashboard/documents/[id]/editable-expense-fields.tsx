@@ -107,7 +107,7 @@ function initialValues(expense: EditableExpense): FormValues {
 }
 
 const inputClass =
-  "w-full rounded-lg border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted";
+  "w-full rounded-xl border bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted";
 
 const MEMORY_FIELD_LABELS: Record<string, string> = {
   supplierName: "supplier name",
@@ -119,7 +119,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { active, setActive } = useHighlight();
-  const activeRing = (field: string) => (active === field ? "ring-2 ring-[#7c5cff]/60" : "");
+  const activeRing = (field: string) => (active === field ? "ring-2 ring-accent/50" : "");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [initial, setInitial] = useState<FormValues>(() => initialValues(expense));
@@ -190,8 +190,8 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
 
   function fieldBorder(field: string) {
     const fieldIssues = issuesFor(field);
-    if (fieldIssues.some((i) => i.severity === "error")) return "border-rose-400 dark:border-rose-200";
-    if (fieldIssues.length > 0) return "border-amber-400 dark:border-amber-200";
+    if (fieldIssues.some((i) => i.severity === "error")) return "border-red-400";
+    if (fieldIssues.length > 0) return "border-amber-400";
     return "border-line";
   }
 
@@ -203,7 +203,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
         {matching.map((issue) => (
           <li
             key={issue.code}
-            className={`text-xs ${issue.severity === "error" ? "text-rose-600 dark:text-rose-50" : "text-amber-700 dark:text-amber-50"}`}
+            className={`text-xs ${issue.severity === "error" ? "text-red-600" : "text-amber-700"}`}
           >
             {issue.message}
           </li>
@@ -217,11 +217,9 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
     const fill = memory?.filled[field];
     if (!fill) return null;
     return (
-      <p className="mt-1 text-xs text-violet-700 dark:text-violet-100">
-        <span className="mb-0.5 block w-fit whitespace-nowrap rounded bg-violet-100 px-1 py-px text-[10px] font-semibold uppercase tracking-wide text-violet-700 dark:bg-violet-400/30 dark:text-violet-50">
-          From history
-        </span>
-        {fill.reason}. {fill.read ? <>The page read “{fill.read}”.</> : <>Not found on the page.</>}
+      <p className="mt-1 text-xs text-teal-800">
+        <span className="font-medium">From history:</span> {fill.reason}.{" "}
+        {fill.read ? <>The page read “{fill.read}”.</> : <>Not found on the page.</>}
       </p>
     );
   }
@@ -230,7 +228,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
     const score = expense.confidenceByField?.[field];
     if (typeof score !== "number" || score <= 0 || score >= 0.8) return null;
     return (
-      <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[10px] font-medium text-amber-700 dark:bg-amber-400/25 dark:text-amber-50">
+      <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[11px] font-medium text-amber-800">
         {Math.round(score * 100)}% sure
       </span>
     );
@@ -288,32 +286,29 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-card shadow-sm">
+    <section className="rounded-xl border border-line bg-card shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Extracted fields</h3>
+        <h3 className="text-sm font-semibold text-foreground">Extracted fields</h3>
         {canEdit && isDirty && !isPending && (
-          <span className="text-xs font-medium text-amber-700 dark:text-amber-50">Unsaved changes</span>
+          <span className="text-xs font-medium text-amber-700">Unsaved changes</span>
         )}
       </div>
 
       <form
-        className="p-4"
+        className="@container p-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (canEdit && isDirty && !isPending) saveDraft();
         }}
       >
         {memory && (
-          <div className="mb-4 flex gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm dark:border-white/20 dark:bg-violet-400/20">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="mt-0.5 size-5 shrink-0 text-violet-600 dark:text-violet-100" aria-hidden="true">
-              <path d="M10 3.5a4.5 4.5 0 0 0-2.6 8.2V14h5.2v-2.3A4.5 4.5 0 0 0 10 3.5Z" strokeLinejoin="round" />
-              <path d="M8 16.5h4" strokeLinecap="round" />
-            </svg>
+          <div className="mb-4 flex gap-2.5 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2.5 text-sm">
+            <CheckIcon className="mt-0.5 size-4 shrink-0 text-teal-600" />
             <div className="min-w-0">
-              <p className="font-medium text-violet-900 dark:text-violet-50">
-                Recognised supplier: {memory.supplier}
+              <p className="font-medium text-teal-900">
+                Known supplier: {memory.supplier}
               </p>
-              <p className="mt-0.5 text-xs text-violet-800/80 dark:text-violet-50/80">
+              <p className="mt-0.5 text-xs text-teal-800">
                 Matched by {memory.matchedBy === "gstin" ? "GSTIN" : "name"} with {memory.invoiceCount} approved{" "}
                 {memory.invoiceCount === 1 ? "invoice" : "invoices"}.{" "}
                 {Object.keys(memory.filled).length > 0
@@ -332,7 +327,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
               : <>This expense can no longer be edited because it is <strong className="text-foreground">{expense.reviewStatus.replace("_", " ")}</strong>.</>}
         </p>
 
-        <fieldset disabled={!canEdit || isPending} className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={!canEdit || isPending} className="grid gap-4 @md:grid-cols-2">
           {textFields.map((field) => (
             <label key={field.key} className="block">
               <span className="mb-1 flex items-center text-sm font-medium">
@@ -381,7 +376,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
         </fieldset>
 
         {error && (
-          <p role="alert" className="mt-4 text-sm text-rose-600 dark:text-rose-50">
+          <p role="alert" className="mt-4 text-sm text-red-600">
             {error}
           </p>
         )}
@@ -389,7 +384,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
         {canEdit && (
           <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
             {success && !isDirty && (
-              <p role="status" className="text-sm text-emerald-700 dark:text-emerald-50">
+              <p role="status" className="text-sm text-teal-700">
                 {success}
               </p>
             )}
@@ -404,7 +399,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
                   setError("");
                 }}
                 disabled={isPending}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-muted hover:text-foreground disabled:opacity-50"
+                className="rounded-xl px-3 py-2 text-sm font-medium text-muted hover:text-foreground disabled:opacity-50"
               >
                 Discard
               </button>
@@ -412,7 +407,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
             <button
               type="submit"
               disabled={!isDirty || isPending}
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted disabled:hover:opacity-100"
+              className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted disabled:hover:opacity-100"
             >
               {isPending ? "Saving…" : "Save draft"}
             </button>
@@ -421,7 +416,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
               onClick={() => setApproveOpen(true)}
               disabled={!canApprove}
               title={approveHint ?? "Approve this expense"}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted disabled:hover:opacity-100"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted disabled:hover:opacity-100"
             >
               <CheckIcon className="size-4" /> Approve
             </button>
@@ -450,7 +445,7 @@ export default function EditableExpenseFields({ documentId, expense, issues, mem
           but not edited.
         </p>
         {warningCount > 0 && (
-          <p className="mt-2 text-amber-700 dark:text-amber-50">
+          <p className="mt-2 text-amber-700">
             {warningCount} {warningCount === 1 ? "warning" : "warnings"} still to check — approve only if you&apos;ve
             reviewed {warningCount === 1 ? "it" : "them"}.
           </p>

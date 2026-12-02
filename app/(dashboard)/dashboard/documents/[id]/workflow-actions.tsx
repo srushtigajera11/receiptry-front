@@ -112,12 +112,12 @@ async function copyText(text: string) {
 }
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 const secondary = `${buttonBase} border border-line bg-card text-foreground hover:bg-subtle`;
 const quiet = `${buttonBase} border border-line bg-card text-muted hover:bg-subtle hover:text-foreground`;
 
 const fieldClass =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -131,7 +131,7 @@ function Field({ label, hint, children }: { label: string; hint?: ReactNode; chi
 
 function ErrorText({ message }: { message: string | null }) {
   return message ? (
-    <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-50">
+    <p role="alert" className="mt-2 text-sm text-red-600">
       {message}
     </p>
   ) : null;
@@ -193,9 +193,9 @@ export function ProblemPanel({
   }
 
   return (
-    <section className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm dark:border-white/25 dark:bg-amber-400/15">
-      <p className="font-medium text-amber-900 dark:text-amber-50">Is this a scanning mistake, or a mistake in the invoice?</p>
-      <ul className="mt-2 space-y-1.5 text-amber-900/90 dark:text-amber-50/90">
+    <section className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm">
+      <p className="font-medium text-amber-900">Is this a scanning mistake, or a mistake in the invoice?</p>
+      <ul className="mt-2 space-y-1.5 text-amber-900/90">
         <li>
           <span className="font-medium">Scanning mistake:</span> correct the field below (use the highlight to compare with the page).
         </li>
@@ -209,7 +209,7 @@ export function ProblemPanel({
         )}
       </ul>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setDisputeOpen(true)} className={`${buttonBase} bg-amber-600 text-white hover:bg-amber-700`}>
+        <button type="button" onClick={() => setDisputeOpen(true)} className={`${buttonBase} bg-accent text-accent-foreground hover:bg-accent-hover`}>
           <MailIcon className="size-4" /> Raise with supplier
         </button>
         {actions.approveWithException && (
@@ -278,7 +278,7 @@ function DisputeDialog({
           <input value={subject} onChange={(e) => setSubject(e.target.value)} className={fieldClass} maxLength={255} />
         </Field>
         <Field label="Message">
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={11} className={`${fieldClass} font-mono text-[13px] leading-relaxed`} maxLength={5000} />
+          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={11} className={`${fieldClass} leading-relaxed`} maxLength={5000} />
         </Field>
         <ErrorText message={error} />
       </div>
@@ -353,31 +353,31 @@ export function DisputeBanner({
   const email: Email = { to: dispute.supplierEmail, subject: dispute.subject, message: dispute.message };
 
   return (
-    <section role="status" className="rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm dark:border-white/30 dark:bg-orange-400/20">
+    <section role="status" className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm">
       <div className="flex gap-3">
-        <MailIcon className="mt-0.5 size-5 shrink-0 text-orange-600 dark:text-orange-50" />
+        <MailIcon className="mt-0.5 size-5 shrink-0 text-blue-600" />
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-orange-900 dark:text-orange-50">
+          <p className="font-medium text-blue-900">
             Waiting on {supplierName ?? "the supplier"} · {waitingDays === 0 ? "raised today" : `${waitingDays} ${waitingDays === 1 ? "day" : "days"}`}
           </p>
-          <p className="mt-0.5 text-orange-800/90 dark:text-orange-50/85">
+          <p className="mt-0.5 text-blue-800/90">
             Raised by {dispute.raisedBy.email} on {formatDateTime(dispute.raisedAt)}
             {dispute.supplierEmail && <> to {dispute.supplierEmail}</>}. Fields are locked until the supplier answers.
           </p>
           <div className="mt-3">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-orange-800/80 dark:text-orange-50/80">
+            <p className="mb-2 text-xs font-semibold text-blue-900">
               Send the message{dispute.supplierEmail ? ` to ${dispute.supplierEmail}` : ""}
             </p>
             <SendOptions email={email} />
             <details className="mt-2">
-              <summary className="cursor-pointer text-xs font-medium text-orange-800 dark:text-orange-50">Message: {dispute.subject}</summary>
-              <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-card/70 p-3 font-sans text-[13px] text-foreground">{dispute.message}</pre>
+              <summary className="cursor-pointer text-xs font-medium text-blue-800">Message: {dispute.subject}</summary>
+              <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-card/70 p-3 font-sans text-[13px] text-foreground">{dispute.message}</pre>
             </details>
           </div>
 
           {canResolve && (
-            <div className="mt-3 border-t border-orange-200/80 pt-3 dark:border-white/20">
-              <p className="text-xs font-medium uppercase tracking-wider text-orange-800/80 dark:text-orange-50/80">Supplier answered?</p>
+            <div className="mt-3 border-t border-blue-200/80 pt-3">
+              <p className="text-xs font-semibold text-blue-900">Supplier answered?</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button type="button" className={secondary} onClick={() => setResolving("revised_invoice")}>
                   <LinkIcon className="size-4" /> Link revised invoice
@@ -537,13 +537,13 @@ function CorrectionPicker({
       {!items && !loadError && <p className="text-xs text-muted">Loading…</p>}
       {items && items.length === 0 && <p className="text-xs text-muted">No other documents yet.</p>}
       {items && items.length > 0 && (
-        <ul className="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-line p-1">
+        <ul className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-line p-1">
           {items.map((item) => (
             <li key={item.id}>
               <label
-                className={`flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-sm ${selected === item.id ? "bg-accent-soft" : "hover:bg-subtle"}`}
+                className={`flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm ${selected === item.id ? "bg-accent-soft" : "hover:bg-subtle"}`}
               >
-                <input type="radio" name="correction" checked={selected === item.id} onChange={() => onSelect(item.id)} className="accent-[#7c5cff]" />
+                <input type="radio" name="correction" checked={selected === item.id} onChange={() => onSelect(item.id)} className="accent-[#c2410c]" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-foreground">{item.originalFilename}</span>
                   <span className="block truncate text-xs text-muted">
@@ -571,9 +571,9 @@ export function DisputeHistory({ disputes }: { disputes: Dispute[] }) {
   const resolved = disputes.filter((d) => d.resolution);
   if (resolved.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-line bg-card shadow-sm">
+    <section className="rounded-xl border border-line bg-card shadow-sm">
       <div className="border-b border-line px-4 py-2.5">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Raised with the supplier</h3>
+        <h3 className="text-sm font-semibold text-foreground">Raised with the supplier</h3>
       </div>
       <ul className="divide-y divide-line">
         {resolved.map((d) => (
@@ -593,7 +593,7 @@ export function DisputeHistory({ disputes }: { disputes: Dispute[] }) {
             {d.resolutionNote && <p className="text-xs text-muted">“{d.resolutionNote}”</p>}
             <details>
               <summary className="cursor-pointer text-xs text-muted">Message: {d.subject}</summary>
-              <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-subtle/60 p-3 font-sans text-[13px]">{d.message}</pre>
+              <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-subtle/60 p-3 font-sans text-[13px]">{d.message}</pre>
             </details>
           </li>
         ))}
@@ -708,7 +708,7 @@ export function RestoreButton({ documentId }: { documentId: string }) {
       >
         <UndoIcon className="size-4" /> {pending ? "Restoring…" : "Restore"}
       </button>
-      {error && <p role="alert" className="max-w-[220px] text-right text-[11px] leading-tight text-rose-600 dark:text-rose-50">{error}</p>}
+      {error && <p role="alert" className="max-w-[220px] text-right text-[11px] leading-tight text-red-600">{error}</p>}
     </div>
   );
 }
@@ -764,7 +764,7 @@ export function DeleteButton({ documentId, filename }: { documentId: string; fil
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      <button type="button" className={`${quiet} hover:text-rose-600`} onClick={() => setOpen(true)} title="Delete permanently">
+      <button type="button" className={`${quiet} hover:text-red-600`} onClick={() => setOpen(true)} title="Delete permanently">
         <TrashIcon className="size-4" /> Delete
       </button>
       <ConfirmDialog
@@ -786,7 +786,7 @@ export function DeleteButton({ documentId, filename }: { documentId: string; fil
         onCancel={() => setOpen(false)}
       >
         <div className="flex gap-2.5">
-          <AlertIcon className="mt-0.5 size-4 shrink-0 text-rose-600" />
+          <AlertIcon className="mt-0.5 size-4 shrink-0 text-red-600" />
           <p>
             <span className="font-medium text-foreground">{filename}</span>, its extracted data and its history are removed for good. This
             can&apos;t be undone. Use this for wrong or test uploads; to keep a record, archive instead.

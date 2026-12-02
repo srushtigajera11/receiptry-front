@@ -8,7 +8,7 @@ import PasswordInput from "../_components/password-input";
 type Field = "organizationName" | "email" | "password";
 
 const INPUT_CLASS =
-  "rounded-lg border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 aria-invalid:border-rose-400";
+  "rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 aria-invalid:border-red-400";
 
 export default function SignupForm() {
   const router = useRouter();
@@ -86,7 +86,7 @@ export default function SignupForm() {
       />
 
       {error && (
-        <p role="alert" className="text-sm text-rose-600 dark:text-rose-50">
+        <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       )}
@@ -94,7 +94,7 @@ export default function SignupForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="rounded-xl bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
       >
         {submitting ? "Creating account…" : "Create account"}
       </button>
@@ -145,7 +145,7 @@ function TextField({
         <input {...inputProps} type={type} />
       )}
       {error ? (
-        <span id={`${field}-error`} role="alert" className="text-xs font-normal text-rose-600 dark:text-rose-200">
+        <span id={`${field}-error`} role="alert" className="text-xs font-normal text-red-600">
           {error}
         </span>
       ) : hint ? (

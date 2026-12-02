@@ -50,7 +50,7 @@ export default function LoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-lg border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </label>
 
@@ -61,12 +61,12 @@ export default function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-lg border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-rose-600 dark:text-rose-50">
+        <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
       )}
@@ -74,7 +74,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="rounded-xl bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
       >
         {submitting ? "Logging in…" : "Log in"}
       </button>
