@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { getDocument, type DocumentDetail, type ValidationIssue } from "../../../../lib/documents";
 import { failureMessage, formatBytes, formatDate, formatDateTime, formatMoney } from "../../../../lib/format";
 import StatusBadge, { STATUS_META } from "../../../../_components/status-badge";
-import { AlertIcon, ArchiveIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, FileIcon, ImageIcon, LinkIcon } from "../../../../_components/icons";
+import { AlertIcon, ArchiveIcon, CheckIcon, DownloadIcon, ExternalLinkIcon, LinkIcon } from "../../../../_components/icons";
+import FileTypeIcon from "../../../../_components/file-type-icon";
 import ProcessButton from "../../process-button";
 import ProcessingWatcher from "../../processing-watcher";
 import EditableExpenseFields from "./editable-expense-fields";
@@ -26,20 +27,16 @@ export default async function DocumentDetailView({ id }: { id: string }) {
   const waitingDays = openDispute ? Math.max(0, Math.floor((new Date().getTime() - new Date(openDispute.raisedAt).getTime()) / DAY_MS)) : 0;
   const fileUrl = `/api/documents/${doc.id}/file`;
   const isImage = doc.contentType.startsWith("image/");
-  const inProgress = doc.status === "uploaded" || doc.status === "processing";
 
   return (
     <>
-      <ProcessingWatcher active={inProgress} />
+      {/* Only "processing" changes by itself; "uploaded" waits for a click on Process */}
+      <ProcessingWatcher active={doc.status === "processing"} watchKey={`${doc.status}:${doc.updatedAt}`} />
 
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-card text-stone-500"
-          >
-            {isImage ? <ImageIcon className="size-5" /> : <FileIcon className="size-5" />}
-          </span>
+          <FileTypeIcon contentType={doc.contentType} filename={doc.originalFilename} size="md" />
           <div className="min-w-0">
             <h2 className="truncate text-xl font-semibold tracking-tight" title={doc.originalFilename}>
               {doc.originalFilename}
@@ -232,7 +229,7 @@ function FilePreview({ url, isImage, available, filename }: { url: string; isIma
       <div className="border-b border-line px-4 py-2.5 text-xs font-medium text-muted">Original document</div>
       {!available ? (
         <div className="flex h-[480px] flex-col items-center justify-center gap-2 bg-subtle/50 px-6 text-center">
-          <FileIcon className="size-8 text-muted/60" />
+          <FileTypeIcon filename={filename} size="lg" className="opacity-70" />
           <p className="text-sm font-medium">Preview not available</p>
           <p className="max-w-xs text-xs text-muted">The original file for this document isn&apos;t in storage (demo data has no files).</p>
         </div>
@@ -444,7 +441,7 @@ export function DocumentDetailSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading document">
       <div className="flex items-center gap-3">
-        <div className="size-10 animate-pulse rounded-lg bg-subtle" />
+        <div className="h-11 w-9 animate-pulse rounded-lg bg-subtle" />
         <div className="space-y-2">
           <div className="h-5 w-64 animate-pulse rounded bg-subtle" />
           <div className="h-3.5 w-40 animate-pulse rounded bg-subtle" />

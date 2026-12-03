@@ -17,7 +17,8 @@ import StatusBadge, { STATUS_META } from "../../_components/status-badge";
 import ProcessButton from "./process-button";
 import ProcessingWatcher from "./processing-watcher";
 import FilterBar from "./filter-bar";
-import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileIcon, ImageIcon } from "../../_components/icons";
+import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from "../../_components/icons";
+import FileTypeIcon from "../../_components/file-type-icon";
 
 const PAGE_SIZE = 10;
 
@@ -69,8 +70,13 @@ export default async function DocumentsSection({ searchParams }: { searchParams:
           <EmptyState status={status} pageOutOfRange={result.pagination.total > 0} filters={filters} />
         ) : (
           <>
+            {/* Only "processing" changes by itself; "uploaded" waits for a click on Process */}
             <ProcessingWatcher
-              active={result.data.some((doc) => doc.status === "uploaded" || doc.status === "processing")}
+              active={result.data.some((doc) => doc.status === "processing")}
+              watchKey={result.data
+                .filter((doc) => doc.status === "processing")
+                .map((doc) => doc.id)
+                .join(",")}
             />
             <DocumentTable documents={result.data} />
             <Pagination pagination={result.pagination} status={status} filters={filters} />
@@ -265,7 +271,6 @@ const Placeholder = () => <span className="text-muted/60">—</span>;
 
 function DocumentRow({ doc }: { doc: DocumentListItem }) {
   const isImage = doc.contentType.startsWith("image/");
-  const TypeIcon = isImage ? ImageIcon : FileIcon;
   const total = formatMoney(doc.expense?.totalMinor, doc.expense?.currencyCode);
   const issueDate = formatDate(doc.expense?.issueDate);
 
@@ -273,7 +278,7 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
     <tr className="transition-colors hover:bg-stone-50">
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
-          <TypeIcon className="size-[18px] shrink-0 text-stone-400" aria-hidden="true" />
+          <FileTypeIcon contentType={doc.contentType} filename={doc.originalFilename} />
           <div className="min-w-0">
             <Link
               href={`/dashboard/documents/${doc.id}`}
@@ -288,9 +293,9 @@ function DocumentRow({ doc }: { doc: DocumentListItem }) {
               ) : doc.disputedSince ? (
                 <span className="text-blue-700">Raised with supplier {formatDate(doc.disputedSince)}</span>
               ) : isImage ? (
-                "Image"
+                "Photo or scan"
               ) : (
-                "PDF"
+                "PDF document"
               )}
             </p>
           </div>

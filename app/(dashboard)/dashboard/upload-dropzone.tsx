@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertIcon, CheckIcon, FileIcon, UploadIcon } from "../../_components/icons";
+import { AlertIcon, CheckIcon, UploadIcon } from "../../_components/icons";
+import FileTypeIcon from "../../_components/file-type-icon";
 
 const MAX_BYTES = 10 * 1024 * 1024; // keep in sync with the API (middleware/upload.ts)
 const ACCEPTED_TYPES = ["application/pdf", "image/png", "image/jpeg"];
@@ -263,8 +264,18 @@ function UploadRow({ item }: { item: UploadItem }) {
 
   return (
     <li className="flex items-center gap-3 py-2.5">
-      <span className={`shrink-0 ${isError ? "text-red-600" : isDone ? "text-teal-600" : "text-stone-400"}`}>
-        {isError ? <AlertIcon className="size-4" /> : isDone ? <CheckIcon className="size-4" /> : <FileIcon className="size-4" />}
+      {/* The file's type, with a small done / error mark on its corner */}
+      <span className="relative shrink-0">
+        <FileTypeIcon filename={item.name} />
+        {(isDone || isError) && (
+          <span
+            className={`absolute -bottom-1 -right-1.5 flex size-4 items-center justify-center rounded-full text-white ring-2 ring-white ${
+              isError ? "bg-red-600" : "bg-teal-600"
+            }`}
+          >
+            {isError ? <AlertIcon className="size-2.5" /> : <CheckIcon className="size-2.5" />}
+          </span>
+        )}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-3">

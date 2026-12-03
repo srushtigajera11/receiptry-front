@@ -38,7 +38,7 @@ export default function ProcessButton({ documentId, label }: { documentId: strin
         type="button"
         onClick={handleClick}
         disabled={pending}
-        className="rounded-xl border border-line bg-card px-2.5 py-1 text-xs font-medium transition-colors hover:bg-subtle disabled:opacity-60"
+        className="whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
       >
         {pending ? "Starting…" : label}
       </button>
