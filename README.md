@@ -1,25 +1,39 @@
-# Receiptry — frontend
+# Receiptry — Invoice Review Workbench (Frontend)
 
-Next.js frontend for **Receiptry — Invoice Review Workbench**: a dashboard to upload invoices and receipts, watch them get processed, review extracted fields next to the original document, approve them with an audit trail, and export approved expenses as CSV.
+Upload invoices and receipts, watch them get read by OCR, check the extracted fields next to the original document, approve them with an audit trail, and export approved expenses as CSV.
 
-API: [receiptry-api](https://github.com/srushtigajera11/receiptry-api) · Deployment guide: [receiptry-api/docs/DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md)
+This repository is the **frontend**: Next.js 16 + React 19 + Tailwind CSS 4.
 
-## Highlights
+**Live demo:** https://receiptry-front.vercel.app· **API:** [receiptry-api](https://github.com/srushtigajera11/receiptry-api) · **Deployment guide:** [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md)
 
-- **One origin** — all API calls go to `/api/*`, which Next rewrites to the Express API, so the session cookie is first-party (no CORS / third-party cookies)
-- **Server Components + Cache Components** — pages render on the server; data that depends on the session or URL streams in behind `<Suspense>` with skeletons
-- **URL-driven lists** — status tabs, search, date/amount filters and pagination live in the query string (bookmarkable), via `next/form`
-- **Uploads** — drag & drop with per-file progress; uploads straight to object storage with signed URLs in production, multipart locally
-- **Review screen** — PDF/image preview beside an editable form with inline validation, Save draft, Approve (confirmation dialog), Archive, activity timeline
-- **Theming** — design tokens in `app/globals.css` with automatic dark mode; responsive down to phone width
+<!-- Add a screenshot of the review screen, then uncomment:
+![Receiptry review screen](public/screenshot.png)
+-->
+
+---
+
+## Features
+
+- **Dashboard**: status tabs (needs review, waiting on supplier, approved…), search, date and amount filters, pagination and CSV export. All list state lives in the URL, so every view can be bookmarked or shared.
+- **Uploads**: drag and drop several files with per-file progress. In production files go straight to object storage with signed URLs; locally they fall back to a normal multipart upload.
+- **Review screen**: the PDF or image preview sits beside an editable form. Validation messages appear inline, and clicking a field highlights where it was read on the page.
+- **Approval workflow**: save a draft, approve (with confirmation), raise a dispute with the supplier, archive, restore, and an activity timeline of every change.
+- **Accounts**: sign up creates your own private organization; sessions use a first-party cookie.
+
+## How it's built
+
+- **One origin.** The browser only calls `/api/*`, which Next.js rewrites to the Express API, so the session cookie stays first-party with no CORS setup.
+- **Server Components with Cache Components.** Pages render on the server, and data that depends on the session or URL streams in behind `<Suspense>` with skeletons.
+- **The server decides, the UI renders.** Validation issues and the allowed actions (approve, dispute, delete…) come from the API, so buttons are never driven by their own copy of the business rules.
+- **Upload guard.** `proxy.ts` rejects oversized uploads before they reach the API.
 
 ## Tech stack
 
 Next.js 16 (App Router, Cache Components, Turbopack) · React 19 · TypeScript · Tailwind CSS 4
 
-## Getting started
+## Run locally
 
-Run the [API](https://github.com/srushtigajera11/receiptry-api) first (default `http://localhost:4000`), then:
+Start the [API](https://github.com/srushtigajera11/receiptry-api) first (default `http://localhost:4000`), then:
 
 ```bash
 npm install
@@ -27,9 +41,9 @@ cp .env.example .env.local     # only needed if the API isn't on localhost:4000
 npm run dev                    # http://localhost:3000
 ```
 
-Log in with `demo@receiptry.com` / `demo1234` (created by the API's seed), or create your own account at `/signup` — each sign-up gets its own private organization.
+Log in with `demo@receiptry.com` / `demo1234` (created by the API's seed), or create your own account at `/signup`.
 
-| Script | |
+| Script | What it does |
 |---|---|
 | `dev` | Development server |
 | `build` / `start` | Production build / server |
@@ -38,24 +52,24 @@ Log in with `demo@receiptry.com` / `demo1234` (created by the API's seed), or cr
 
 ## Configuration
 
-| Variable | Where | Notes |
-|---|---|---|
-| `API_URL` | server-side only | Express API base URL. Used by the `/api` rewrite (fixed at **build** time) and by server-side fetches (read at **run** time) — set it for both on Vercel. |
+| Variable | Notes |
+|---|---|
+| `API_URL` | Server-side only. The Express API's base URL, used by the `/api` rewrite (fixed at **build** time) and by server-side fetches. On Vercel, set it before building. |
 
-## Structure
+## Project structure
 
 ```
 app/
-  login/                         Login page (Client Component form)
-  (dashboard)/layout.tsx         App shell: sidebar, header, user menu
-  (dashboard)/dashboard/         Documents: upload, stats, filters, table, export
-  (dashboard)/dashboard/documents/[id]/   Detail: preview, review form, approval, timeline
-  _components/                   Shared UI (icons, logo, status badge, confirm dialog)
-  lib/                           Server-only data access (auth, documents) + formatting
-proxy.ts                         Rejects oversized multipart uploads before proxying
-next.config.ts                   /api rewrite, redirects, security headers
+  login/, signup/                          Auth pages
+  (dashboard)/layout.tsx                   App shell: sidebar, header, user menu
+  (dashboard)/dashboard/                   Documents: upload, filters, table, export
+  (dashboard)/dashboard/documents/[id]/    Review: preview, form, approval, disputes, timeline
+  _components/                             Shared UI (status badge, dialogs, icons, backdrop)
+  lib/                                     Server-only data access + formatting
+proxy.ts                                   Rejects oversized uploads before proxying
+next.config.ts                             /api rewrite, redirects, security headers
 ```
 
-## Deploying to Vercel
+## Deploying
 
-Import the repo in Vercel, set `API_URL` to the Render API URL (Production + Preview) and deploy. Full walkthrough including Render, Neon (database and file storage) and Upstash: [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md).
+Import the repo in Vercel, set `API_URL` to the deployed API URL (Production and Preview), and deploy. The full walkthrough (Render, Neon, Upstash) is in [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md).
