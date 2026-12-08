@@ -4,7 +4,7 @@ Upload invoices and receipts, watch them get read by OCR, check the extracted fi
 
 This repository is the **frontend**: Next.js 16 + React 19 + Tailwind CSS 4.
 
-**Live demo:** https://receiptry-front.vercel.app· **API:** [receiptry-api](https://github.com/srushtigajera11/receiptry-api) · **Deployment guide:** [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md)
+**Live demo:** [https://receiptry-front.vercel.app](https://receiptry-front.vercel.app/)· **API:** [receiptry-api](https://github.com/srushtigajera11/receiptry-api) · **Deployment guide:** [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md)
 
 <!-- Add a screenshot of the review screen, then uncomment:
 ![Receiptry review screen](public/screenshot.png)
