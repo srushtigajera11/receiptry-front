@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/", destination: "/dashboard", permanent: false }];
   },
   // Baseline security headers for every page. The PDF preview iframe loads
-  // our own /api/... URL (which may redirect to a signed R2 URL) — framing
+  // our own /api/... URL (which may redirect to a signed storage URL) — framing
   // *other* sites' pages isn't needed, and nobody may frame ours.
   async headers() {
     return [

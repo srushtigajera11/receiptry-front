@@ -85,7 +85,7 @@ function declaredType(file: File) {
   return "image/jpeg";
 }
 
-// Production (Cloudflare R2): the browser uploads straight to storage with a
+// Production (object storage): the browser uploads straight to storage with a
 // short-lived signed URL, so 10 MB files never pass through the Vercel proxy.
 // The API then checks the stored file's real bytes, exactly like multipart.
 // If the API has no object storage (local disk) it answers 501 → multipart.

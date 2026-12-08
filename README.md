@@ -58,4 +58,4 @@ next.config.ts                   /api rewrite, redirects, security headers
 
 ## Deploying to Vercel
 
-Import the repo in Vercel, set `API_URL` to the Render API URL (Production + Preview) and deploy. Full walkthrough including Render, Neon, Upstash and R2: [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md).
+Import the repo in Vercel, set `API_URL` to the Render API URL (Production + Preview) and deploy. Full walkthrough including Render, Neon (database and file storage) and Upstash: [DEPLOYMENT.md](https://github.com/srushtigajera11/receiptry-api/blob/main/docs/DEPLOYMENT.md).
