@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import PasswordInput from "../_components/password-input";
+import { useSlowHint, WakingNote } from "../_components/auth-helpers";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -11,6 +12,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const slow = useSlowHint(submitting);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +36,7 @@ export default function LoginForm() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Could not reach the server. Is the API running?");
+      setError("Could not reach the server. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -50,7 +52,7 @@ export default function LoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="min-h-11 rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </label>
 
@@ -61,9 +63,11 @@ export default function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
+          className="min-h-11 rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
       </label>
+
+      <WakingNote show={slow} />
 
       {error && (
         <p role="alert" className="text-sm text-red-600">
@@ -74,7 +78,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-xl bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
+        className="btn-step min-h-11 rounded-xl bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
       >
         {submitting ? "Logging in…" : "Log in"}
       </button>

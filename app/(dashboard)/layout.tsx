@@ -6,6 +6,7 @@ import LogoutButton from "../logout-button";
 import Logo from "../_components/logo";
 import { HeaderBand } from "../_components/page-backdrop";
 import SidebarNav, { SidebarNavPlaceholder } from "./sidebar-nav";
+import DemoBanner from "./demo-banner";
 
 // App shell for every signed-in page: a sidebar (the document list by status
 // with live counts, the CSV export, then the organization and account at the
@@ -39,6 +40,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <Logo />
           <LogoutButton />
         </header>
+
+        <Suspense fallback={null}>
+          <DemoBanner />
+        </Suspense>
 
         <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>

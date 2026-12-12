@@ -1,13 +1,13 @@
 "use client";
 
-// Decorative backgrounds built on Originkit's Mosaic Lens (a WebGL shader,
+// Decorative background built on Originkit's Mosaic Lens (a WebGL shader,
 // components/originkit/ui/mosaic-lens.tsx, used as installed). The documents
 // are the point of the app, so the effect is kept quiet:
 //  - light "paper" mode in the brand orange and amber (the component switches to
 //    it on its own when the background colour is light)
-//  - slow, and under a veil or a fade so it never competes with content
-//  - inside the app only a short band behind the page heading, without the
-//    pointer lens (the mouse is always over someone's work there)
+//  - slow, and faded out so it never competes with content
+//  - only a short band behind the page heading, without the pointer lens
+//    (the mouse is always over someone's work there)
 //  - a still frame when the OS asks for reduced motion
 // It's purely decorative: hidden from screen readers and ignores the pointer.
 
@@ -29,28 +29,6 @@ function useReducedMotion() {
     },
     () => window.matchMedia(REDUCED_MOTION).matches,
     () => true, // server render: no animation until the browser says otherwise
-  );
-}
-
-/** Behind the sign-in / sign-up form: the whole page, under a white veil. */
-export function AuthBackdrop() {
-  const still = useReducedMotion();
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <MosaicLens
-        background={PAPER}
-        color1={ORANGE}
-        color2={AMBER}
-        speed={still ? 0 : 22}
-        size={140}
-        tileSize={12}
-        hover={still ? 0 : 60}
-        reach={220}
-        style={{ minWidth: 0, minHeight: 0 }}
-      />
-      {/* The veil keeps the form the strongest thing on the page */}
-      <div className="absolute inset-0 bg-[#f3ebdf]/55" />
-    </div>
   );
 }
 

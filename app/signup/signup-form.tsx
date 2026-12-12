@@ -4,11 +4,12 @@ import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import PasswordInput from "../_components/password-input";
+import { useSlowHint, WakingNote } from "../_components/auth-helpers";
 
 type Field = "organizationName" | "email" | "password";
 
 const INPUT_CLASS =
-  "rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 aria-invalid:border-red-400";
+  "min-h-11 rounded-xl border border-line bg-card px-3 py-2 font-normal text-foreground outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20 aria-invalid:border-red-400";
 
 export default function SignupForm() {
   const router = useRouter();
@@ -16,6 +17,7 @@ export default function SignupForm() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const slow = useSlowHint(submitting);
 
   function update(field: Field, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -85,6 +87,8 @@ export default function SignupForm() {
         onChange={update}
       />
 
+      <WakingNote show={slow} />
+
       {error && (
         <p role="alert" className="text-sm text-red-600">
           {error}
@@ -94,7 +98,7 @@ export default function SignupForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-xl bg-accent px-3 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover disabled:opacity-60"
+        className="btn-step min-h-11 rounded-xl bg-accent px-3 py-2 text-sm font-medium text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
       >
         {submitting ? "Creating account…" : "Create account"}
       </button>

@@ -9,6 +9,8 @@ export type User = {
   organizationId: string;
   organizationName: string;
   role: "owner" | "reviewer";
+  /** ISO time a one-click demo workspace is deleted; null for real accounts. */
+  demoExpiresAt: string | null;
 };
 
 export const API_URL = process.env.API_URL ?? "http://localhost:4000";
